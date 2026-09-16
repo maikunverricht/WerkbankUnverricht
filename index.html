@@ -1,0 +1,2883 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Werkbank Unverricht — Anwendungen auf Maß für kleine Betriebe. Zeit erfassen, Rechnung erzeugen, E-Rechnung verschicken.">
+<meta name="theme-color" content="#070B11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Werkbank Unverricht — Anwendungen auf Maß">
+<meta property="og:description" content="Prozesse sichtbar machen. Ein Werkzeug, das genau den eigenen Ablauf abbildet — im Browser, ohne Installation.">
+<meta property="og:image" content="og-bild.png">
+<title>Werkbank Unverricht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<style>
+  /* ================================================================
+     KALIBRIERUNG · AUSSEHEN
+     Farben, Maße und Zeiten der ganzen Seite stehen hier und nur hier.
+     Das Verhalten — Federn, Winkel, Scrollanteile — steht im Skript
+     am Ende der Seite unter „1 · KALIBRIERUNG".
+
+     Danach folgt der Aufbau in dieser Reihenfolge:
+       Hintergrund · Gerüst · Kopf · Zeitskala · Bilder zum Problem ·
+       Werkzeugkasten (Koffer im Ring) · Person · Bogen · Kontakt ·
+       Schalter · Schieber · Marke · Intro · Roter Faden · Dock
+     ================================================================ */
+  :root{
+    color-scheme:dark;
+    /* Flächen und Schrift */
+    --void:#06090E;
+    --bg-grad:linear-gradient(175deg,#070B11 0%,#0A121B 38%,#0C1620 68%,#080C12 100%);
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(255,255,255,.17);
+    --text:#EDF0F3;
+    --text-2:#9BA6B2;
+    --text-3:#6B7683;
+    /* Glas: Füllung, Rand, Schatten */
+    --glass:rgba(16,22,31,.55);
+    --glass-2:rgba(255,255,255,.045);
+    --glass-edge:rgba(255,255,255,.10);
+    --glass-active:rgba(255,255,255,.09);
+    --shadow:0 18px 46px -22px rgba(0,0,0,.75);
+    --shadow-lg:0 16px 32px rgba(0,0,0,.55);
+    /* Akzente: Fläche und schriftsichere Variante */
+    --amber:#F2B33D;
+    --amber-soft:rgba(242,179,61,.14);
+    --free:#63D9C4;
+    --free-ink:#63D9C4;
+    --over:#EE8E6A;
+    --red-ink:#E8646E;
+    --acc:#F2B33D;
+    --em-1:#F2B33D; --em-2:#F7D68C; --em-3:#63D9C4;
+    /* Hilfsfarben, die je Thema kippen */
+    --veil:7,11,17;                 /* Schleier oben, Foto-Rand */
+    --tick-1:rgba(255,255,255,.17);  /* Zeitachse im Hintergrund */
+    --tick-2:rgba(255,255,255,.06);
+    --stroke:rgba(255,255,255,.34);  /* Umriss der Jahreszahl */
+    --wash-a:.72;                    /* Stärke des wandernden Farbfelds */
+    --grain-blend:overlay; --grain-a:.05;
+    --plate-1:#1B2633; --plate-2:#0B1016; --plate-rim:#FFFFFF;
+    --blob-1:#15535C; --blob-2:#1D3E6B; --blob-3:#6B4A16;
+    --blob-a:.5; --blob-a3:.36;
+    --paper:#F6F3EA; --paper-2:#E6E0D0; --paper-edge:rgba(0,0,0,.14); --paper-ink:#1A1E25;
+    --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+    --body:"Archivo","Helvetica Neue",Arial,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+
+    /* -------- Maße der Seite -------- */
+    --wb-breite:        1060px;  /* wie breit der Textkörper höchstens wird */
+    --wb-rand:          22px;    /* Luft links und rechts */
+    --wb-abschnitt:     104px;   /* Abstand über jedem Abschnitt */
+    --wb-fuss:          170px;   /* Luft unter dem letzten Inhalt, für das Dock */
+    --wb-kopf-oben:     158px;   /* wie tief der Titel auf der Startseite sitzt */
+
+    /* -------- Scrollstrecken der festgepinnten Abschnitte --------
+       Länger heißt: langsamer, mehr Zeit je Szene. 100vh = eine Bildhöhe. */
+    --wb-strecke:       420vh;   /* Werkzeug und Stichtag: drei Szenen */
+    --wb-strecke-kurz:  330vh;   /* das Problem: drei kürzere Szenen */
+    --wb-strecke-ring:  400vh;   /* der Koffer im Ring: vier Stationen */
+    --wb-buehne-oben:   92px;    /* Luft in der festgepinnten Bühne */
+    --wb-buehne-unten:  126px;
+
+    /* -------- Größe der Bauteile -------- */
+    --wb-ring-hoehe:  clamp(250px,40vw,382px); /* Bühne, auf der der Ring liegt */
+    --wb-koffer:      clamp(146px,21vw,202px); /* Breite des gläsernen Koffers */
+    --wb-klotz:       clamp(72px,10.4vw,98px); /* Kantenlänge eines Klötzchens */
+    --wb-karte:       clamp(206px,64vw,246px); /* Breite einer Karte im Bogen */
+    --wb-portraet:    336px;                   /* Porträt höchstens so breit */
+    --wb-merkmal:     304px;                   /* Karten neben dem Porträt */
+
+    /* -------- Glas und Zeiten -------- */
+    --wb-glas:        15px;   /* wie stark Glasflächen den Grund verwischen */
+    --wb-saettigung:  1.35;   /* wie kräftig die Farbe dahinter bleibt */
+    --wb-t-kurz:      .25s;   /* Knöpfe, Verlinkungen */
+    --wb-t-mittel:    .45s;   /* Farbwechsel, aktive Zustände */
+    --wb-t-aussehen:  .35s;   /* Umschalten hell/dunkel */
+  }
+  /* ---------- Helles Aussehen: Milchglas auf kühlem Papierweiß ---------- */
+  html[data-theme="light"]{
+    color-scheme:light;
+    --void:#EEF1F6;
+    --bg-grad:linear-gradient(175deg,#F5F7FA 0%,#EAEEF4 38%,#E6EBF2 68%,#F2F4F8 100%);
+    --line:rgba(17,28,44,.10);
+    --line-strong:rgba(17,28,44,.20);
+    --text:#111923;
+    --text-2:#4A5563;
+    --text-3:#7A8493;
+    --glass:rgba(255,255,255,.62);
+    --glass-2:rgba(255,255,255,.55);
+    --glass-edge:rgba(255,255,255,.85);
+    --glass-active:rgba(17,28,44,.07);
+    --shadow:0 20px 44px -24px rgba(20,36,60,.38);
+    --shadow-lg:0 14px 34px rgba(20,36,60,.16);
+    --amber:#E0A21F;
+    --amber-soft:rgba(224,162,31,.16);
+    --free:#2FA894;
+    --free-ink:#17806D;
+    --over:#D2704A;
+    --red-ink:#C6404E;
+    --acc:#E0A21F;
+    --em-1:#B8791A; --em-2:#8E7A26; --em-3:#14796A;
+    --veil:238,241,246;
+    --tick-1:rgba(17,28,44,.13);
+    --tick-2:rgba(17,28,44,.05);
+    --stroke:rgba(17,28,44,.26);
+    --wash-a:.5;
+    --grain-blend:multiply; --grain-a:.035;
+    --plate-1:#FFFFFF; --plate-2:#E8EDF5; --plate-rim:#FFFFFF;
+    --blob-1:#9DD3DA; --blob-2:#AEC3E6; --blob-3:#E8D2A6;
+    --blob-a:.5; --blob-a3:.42;
+    --paper:#FFFFFF; --paper-2:#EEF0F4; --paper-edge:rgba(17,28,44,.12); --paper-ink:#111923;
+  }
+  /* Grundstellung: ohne das hängt die Seite außerhalb des Artifact-Rahmens
+     acht Pixel schief und lässt sich quer schieben. */
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  img,svg{max-width:100%;}
+  /* overflow-x gehört an den Körper, nicht an html: von hier wird es an das
+     Sichtfenster weitergereicht, und die festgepinnten Bühnen kleben weiter.
+     Am html-Element würde der Körper zum eigenen Scrollbehälter. */
+  body{background:var(--void);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    transition:background-color var(--wb-t-aussehen) ease,color var(--wb-t-aussehen) ease;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- Hintergrund ---------- */
+  .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg-grad);
+    transition:background var(--wb-t-aussehen) ease;}
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:var(--blob-a);will-change:transform;}
+  .b1{width:58vw;height:58vw;min-width:420px;min-height:420px;left:-12vw;top:-16vw;
+    background:radial-gradient(circle,var(--blob-1) 0%,transparent 68%);animation:drift1 34s ease-in-out infinite;}
+  .b2{width:52vw;height:52vw;min-width:380px;min-height:380px;right:-14vw;top:24vh;
+    background:radial-gradient(circle,var(--blob-2) 0%,transparent 68%);animation:drift2 41s ease-in-out infinite;}
+  .b3{width:46vw;height:46vw;min-width:340px;min-height:340px;left:22vw;bottom:-18vw;
+    background:radial-gradient(circle,var(--blob-3) 0%,transparent 70%);opacity:var(--blob-a3);animation:drift3 47s ease-in-out infinite;}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vw,7vh,0) scale(1.12)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.05)}50%{transform:translate3d(-7vw,-5vh,0) scale(.92)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-5vw,-8vh,0) scale(1.15)}}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--grain-a);mix-blend-mode:var(--grain-blend);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  /* ---------- Gerüst ---------- */
+  .page{position:relative;z-index:2;max-width:var(--wb-breite);margin:0 auto;
+    padding-inline:var(--wb-rand);padding-block:0 var(--wb-fuss);}
+  section{padding-block:var(--wb-abschnitt) 0;scroll-margin-top:40px;}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-3);
+    display:flex;align-items:center;gap:12px;margin:0 0 24px;}
+  .eyebrow::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent);}
+  h2{font-family:var(--display);font-weight:700;font-size:clamp(26px,4.2vw,42px);letter-spacing:-.03em;margin:0;
+    text-wrap:balance;font-variation-settings:'wdth' 106,'wght' 700;}
+  .sec-note{color:var(--text-2);max-width:58ch;margin:16px 0 0;font-size:16.5px;}
+  .sec-note strong{color:var(--text);font-weight:600;}
+
+  /* ---------- Kopf ---------- */
+  .hero{padding-block:var(--wb-kopf-oben) 0;}
+  @media (max-width:760px){ :root{--wb-kopf-oben:118px;} }
+  h1{font-family:var(--display);font-size:clamp(40px,7.8vw,94px);line-height:.98;letter-spacing:-.045em;
+    margin:0;text-wrap:balance;}
+  h1 .line{display:block;overflow:hidden;}
+  h1 .line span{display:block;font-variation-settings:'wdth' 116,'wght' 800;
+    animation:up .9s cubic-bezier(.16,.9,.24,1) both, stretch 1.5s cubic-bezier(.18,.85,.22,1) both;}
+  h1 .line:nth-child(2) span{animation-delay:.09s,.09s;}
+  @keyframes stretch{from{font-variation-settings:'wdth' 64,'wght' 420}to{font-variation-settings:'wdth' 116,'wght' 800}}
+  @keyframes up{from{transform:translateY(102%)}to{transform:translateY(0)}}
+  h1 em{font-style:normal;background:linear-gradient(94deg,var(--em-1),var(--em-2) 52%,var(--em-3));
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero-sub{max-width:52ch;color:var(--text-2);font-size:clamp(16px,2.1vw,19px);margin:26px 0 0;
+    animation:fade .8s ease .34s both;}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .hero-facts{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:36px;animation:fade .8s ease .46s both;}
+  .fact{display:grid;gap:2px;}
+  .fact b{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .fact span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
+
+  /* ---------- Der Ablauf: das Scrollen zeichnet ihn, Bild für Bild ---------- */
+  .flow{position:relative;height:var(--wb-strecke);margin-top:30px;}
+  .flow.short{height:var(--wb-strecke-kurz);}
+  .flow-stage{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+    justify-content:center;padding-block:var(--wb-buehne-oben) var(--wb-buehne-unten);}
+  /* Hintergrund 1: die Zeitachse zieht vorbei — daran sieht man, dass gescrollt wird */
+  /* Achse und Farbfeld laufen über die volle Breite und verlieren sich nach
+     außen — sonst schneidet der Textrand sie hart ab. */
+  .ticks{position:absolute;left:calc(50% - 50vw);width:100vw;
+    top:-9%;bottom:-9%;z-index:0;pointer-events:none;
+    background-image:
+      repeating-linear-gradient(90deg,var(--tick-1) 0 1px,transparent 1px 240px),
+      repeating-linear-gradient(90deg,var(--tick-2) 0 1px,transparent 1px 48px);
+    -webkit-mask-image:radial-gradient(108% 66% at 50% 47%,#000 26%,rgba(0,0,0,.55) 62%,transparent 100%);
+    mask-image:radial-gradient(108% 66% at 50% 47%,#000 26%,rgba(0,0,0,.55) 62%,transparent 100%);}
+  /* Hintergrund 2: das Farbfeld wandert mit und wechselt die Farbe */
+  .wash{position:absolute;left:calc(50% - 50vw);width:100vw;
+    top:-30%;bottom:-30%;z-index:0;pointer-events:none;filter:blur(76px);opacity:var(--wash-a);
+    -webkit-mask-image:radial-gradient(86% 72% at 50% 50%,#000 34%,transparent 100%);
+    mask-image:radial-gradient(86% 72% at 50% 50%,#000 34%,transparent 100%);}
+  .flow-rail,.fscenes{position:relative;z-index:1;}
+  .frail{position:relative;height:2px;background:var(--line);border-radius:2px;max-width:660px;}
+  .frail u{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--free);}
+  .fdots{position:absolute;inset:0;display:flex;justify-content:space-between;}
+  .fdots b{width:7px;height:7px;border-radius:50%;background:var(--line-strong);margin-top:-2.5px;
+    transition:background .45s,transform .45s;}
+  .fdots b.on{transform:scale(1.55);}
+  .fwhen{display:flex;justify-content:space-between;gap:10px;max-width:660px;margin-top:13px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
+  .fwhen span{flex:1;transition:color .45s;}
+  .fwhen span:nth-child(2){text-align:center;}
+  .fwhen span:nth-child(3){text-align:right;}
+  .fwhen span.on{color:var(--text);}
+  .fscenes{margin-top:44px;}
+  .fs{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;
+    will-change:opacity,transform;}
+  .fs h3{margin:0 0 11px;font-family:var(--display);font-weight:700;letter-spacing:-.025em;
+    font-size:clamp(22px,3.6vw,32px);}
+  .fs .flead{margin:0 0 30px;color:var(--text-2);font-size:16px;max-width:52ch;}
+  /* 1 — die Woche */
+  .fbars{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;max-width:430px;align-items:end;height:128px;}
+  .fbar{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;}
+  .fbar u{display:block;height:0;border-radius:5px 5px 2px 2px;
+    background:linear-gradient(180deg,rgba(99,217,196,.9),rgba(99,217,196,.22));}
+  .fbar em{position:absolute;left:0;right:0;bottom:calc(100% + 8px);text-align:center;font-style:normal;
+    font-family:var(--mono);font-size:11px;color:var(--text-2);font-variant-numeric:tabular-nums;opacity:0;}
+  .fdays{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;max-width:430px;margin-top:11px;}
+  .fdays span{text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--text-3);}
+  .fs .fnote{margin:22px 0 0;max-width:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--text-3);opacity:0;}
+  .fs .fnote b{color:var(--text);font-weight:500;text-transform:none;font-variant-numeric:tabular-nums;}
+  /* 2 — die Rechnung */
+  .frows{max-width:530px;}
+  .frow{display:grid;grid-template-columns:72px 1fr 50px 92px;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--line);font-size:14.5px;color:var(--text-2);font-variant-numeric:tabular-nums;
+    opacity:0;}
+  .frow .d{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--text-3);}
+  .frow .q,.frow .s{text-align:right;}
+  .frow .s{color:var(--text);}
+  .ftot{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-top:22px;max-width:530px;opacity:0;}
+  .ftot span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
+  .ftot b{font-family:var(--display);font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+    font-size:clamp(26px,4.2vw,34px);}
+  .ftot i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--text-3);
+    font-variant-numeric:tabular-nums;}
+  /* 3 — der Versand */
+  .fchecks{display:grid;gap:11px;max-width:460px;}
+  .fchk{display:flex;align-items:center;gap:13px;font-size:15px;color:var(--text-2);opacity:.3;}
+  .fchk i{width:19px;height:19px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line-strong);
+    display:grid;place-items:center;}
+  .fchk svg{width:9.5px;height:9.5px;fill:none;stroke:var(--free);stroke-width:2.4;stroke-linecap:round;
+    stroke-linejoin:round;stroke-dasharray:15;stroke-dashoffset:15;}
+  .fxml{margin:26px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.8;color:var(--text-3);
+    white-space:pre;overflow-x:auto;opacity:0;}
+  .fxml b{color:var(--free);font-weight:400;}
+  .fxml u{color:var(--amber);text-decoration:none;}
+  .fs .fstamp{margin:26px 0 0;max-width:none;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--text-3);opacity:0;}
+  @media (max-width:680px){
+    :root{--wb-strecke:400vh;--wb-strecke-kurz:320vh;
+          --wb-buehne-oben:94px;--wb-buehne-unten:118px;}
+    .ticks{background-image:
+      repeating-linear-gradient(90deg,var(--tick-1) 0 1px,transparent 1px 150px),
+      repeating-linear-gradient(90deg,var(--tick-2) 0 1px,transparent 1px 30px);}
+    .fwhen{font-size:9px;letter-spacing:.08em;gap:8px;}
+    .fwhen span{min-width:0;}
+    .fscenes{margin-top:34px;}
+    .fs .flead{margin-bottom:24px;font-size:15px;}
+    .fbars,.fdays{gap:11px;}
+    .fbars{height:112px;}
+    .frow{grid-template-columns:50px 1fr 36px 74px;gap:7px;font-size:13.5px;}
+    .fxml{font-size:9.5px;}
+  }
+  /* Ohne Bewegung: die drei Momente stehen untereinander, alles sichtbar */
+  .no-pin .flow{height:auto;}
+  .no-pin .flow-stage{position:static;min-height:0;padding-block:0;}
+  .no-pin .ticks,.no-pin .wash{display:none;}
+  .no-pin .fscenes{height:auto !important;display:grid;gap:52px;}
+  .no-pin .fs{position:static;opacity:1;visibility:visible;transform:none;}
+  .no-pin .fbar u{height:var(--h);}
+  .no-pin .fbar em,.no-pin .fnote,.no-pin .frow,.no-pin .ftot,.no-pin .fchk,
+  .no-pin .fxml,.no-pin .fstamp{opacity:1;transform:none;}
+  .no-pin .fchk i{border-color:var(--free);background:rgba(99,217,196,.14);}
+  .no-pin .fchk svg{stroke-dashoffset:0;}
+
+  /* ---------- Stichtag: dieselbe Zeitskala wie beim Werkzeug ---------- */
+  .fs .fmeta{display:flex;align-items:center;gap:14px;margin:0 0 16px;}
+  .fpill{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    padding:4px 10px;border-radius:100px;white-space:nowrap;}
+  .fpill.gilt{background:rgba(99,217,196,.14);color:var(--free);}
+  .fpill.kommt{background:rgba(232,100,110,.16);color:#E8646E;}
+  .fdate{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);}
+  .fs .fyear{margin:0 0 8px;font-family:var(--display);font-weight:700;letter-spacing:-.045em;line-height:.92;
+    font-size:clamp(66px,13vw,132px);color:transparent;opacity:0;
+    -webkit-text-stroke:1.5px var(--stroke);}
+  .fs .fleft{margin:22px 0 0;max-width:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--text-3);opacity:0;}
+  .fs .fleft b{color:var(--text);font-weight:500;text-transform:none;}
+  @media (max-width:680px){
+    .fs .fyear{-webkit-text-stroke-width:1.2px;}
+    .fmeta{gap:10px;flex-wrap:wrap;}
+  }
+  .no-pin .fs .fyear,.no-pin .fs .fleft{opacity:1;}
+
+  /* ---------- Bilder zur Problem-Szene ----------
+     Drei kleine Zeichnungen, die dasselbe tun wie der Rest der Seite:
+     sie hängen an der Scrollposition und zeigen, was passiert. */
+  .flow.soft .ticks{opacity:.4;}
+  .pz{opacity:0;}
+  .no-pin .pz{opacity:1 !important;transform:none !important;}
+  .no-pin .hb{width:var(--w) !important;}
+
+  /* 1 — der Tag auf einer Schiene */
+  .day{max-width:520px;}
+  .day-rail{position:relative;height:46px;}
+  .day-rail::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line-strong);}
+  .blk{position:absolute;top:calc(50% - 12px);left:var(--a);width:var(--w);height:24px;border-radius:6px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);
+    display:grid;place-items:center;overflow:hidden;}
+  html[data-theme="light"] .blk{background:rgba(17,28,44,.08);border-color:rgba(17,28,44,.18);}
+  .blk b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--text-2);white-space:nowrap;}
+  .sliver{position:absolute;top:calc(50% - 16px);left:var(--a);width:5px;height:32px;}
+  .sliver i,.sliver u{position:absolute;inset:0;border-radius:3px;}
+  .sliver i{background:var(--over);box-shadow:0 0 13px -1px var(--over);}
+  .sliver u{border:1px dashed rgba(238,142,106,.55);}
+  html[data-theme="light"] .sliver u{border-color:rgba(210,112,74,.6);}
+  .day-hours{display:flex;justify-content:space-between;margin-top:6px;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--text-3);}
+
+  /* 2 — der Stapel, der nicht zusammenpasst */
+  .scraps{position:relative;height:184px;max-width:520px;}
+  .scrap{position:absolute;left:var(--x);top:var(--y);transform:rotate(var(--r));}
+  .scrap b{display:block;border-radius:10px;padding:9px 13px;font-weight:400;font-size:13px;line-height:1.35;
+    background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg);
+    color:var(--text-2);white-space:nowrap;
+    backdrop-filter:blur(13px) saturate(1.25);-webkit-backdrop-filter:blur(13px) saturate(1.25);}
+  .scrap b em{display:block;font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--text-3);margin-bottom:3px;}
+  .sum{display:flex;align-items:center;gap:12px;margin-top:16px;}
+  .sum i{font-style:normal;font-family:var(--display);font-size:26px;font-weight:700;color:var(--text-3);}
+  .sum span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--red-ink);}
+
+  /* 3 — geleistet gegen abgerechnet */
+  .gap2{display:grid;gap:13px;max-width:480px;}
+  .hrow{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:13px;}
+  .hrow > span{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--text-3);text-align:right;}
+  .htrack{position:relative;height:17px;border-radius:9px;overflow:hidden;
+    background:rgba(255,255,255,.06);}
+  html[data-theme="light"] .htrack{background:rgba(17,28,44,.06);}
+  .hb{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;
+    background:linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,.14));}
+  html[data-theme="light"] .hb{background:linear-gradient(90deg,rgba(17,28,44,.34),rgba(17,28,44,.14));}
+  .hrow.done .hb,html[data-theme="light"] .hrow.done .hb{
+    background:linear-gradient(90deg,rgba(99,217,196,.85),rgba(99,217,196,.4));}
+  html[data-theme="light"] .hrow.done .hb{background:linear-gradient(90deg,rgba(47,168,148,.8),rgba(47,168,148,.35));}
+  .gapfill{position:absolute;left:74%;right:0;top:0;bottom:0;
+    background:repeating-linear-gradient(115deg,rgba(232,100,110,.6) 0 3px,transparent 3px 7px);
+    border-left:1px solid rgba(232,100,110,.55);}
+  .miss{display:flex;align-items:center;gap:10px;margin:2px 0 0 109px !important;max-width:none !important;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--red-ink);}
+  .miss u{flex:0 0 auto;width:26px;height:8px;border-radius:3px;text-decoration:none;
+    background:repeating-linear-gradient(115deg,rgba(232,100,110,.6) 0 3px,transparent 3px 7px);
+    border:1px solid rgba(232,100,110,.45);}
+  .calc{margin:24px 0 0 !important;max-width:none !important;font-family:var(--mono);font-size:13px;
+    letter-spacing:.02em;color:var(--text-2);}
+  .calc b{font-family:var(--display);font-size:clamp(22px,3.6vw,30px);font-weight:700;letter-spacing:-.025em;
+    color:var(--text);font-variant-numeric:tabular-nums;display:block;margin-top:7px;}
+  .pic-l{margin:14px 0 0 !important;max-width:none !important;font-family:var(--mono);font-size:10px;
+    letter-spacing:.13em;text-transform:uppercase;color:var(--text-3);}
+  @media (max-width:680px){
+    .scraps{height:206px;}
+    .scrap b{font-size:12px;padding:8px 10px;}
+    .hrow{grid-template-columns:74px 1fr;gap:9px;}
+    .miss{margin-left:83px;}
+    .blk b{font-size:7.5px;letter-spacing:.06em;}
+  }
+
+  /* ---------- Was nach dem Versand kommt — ohne Kästen ---------- */
+  .fns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px 36px;margin-top:22px;}
+  .fn{border-top:1px solid var(--line);padding-top:16px;}
+  .fn h3{margin:0 0 7px;font-size:16px;font-weight:600;letter-spacing:-.01em;}
+  .fn p{margin:0;color:var(--text-2);font-size:14px;}
+
+  /* ---------- Werkzeugkasten: der gläserne Koffer im Ring ----------
+     Vier Klötzchen laufen auf einer liegenden Ellipse um den Koffer.
+     Das Scrollen dreht den Ring; wer vorn steht, wird groß, öffnet seine
+     Beschreibung und lässt sein Fach im Koffer aufleuchten. */
+  .ringwrap{position:relative;height:var(--wb-strecke-ring);margin-top:30px;}
+  .ring-stage{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;
+    flex-direction:column;justify-content:center;
+    padding-block:var(--wb-buehne-oben) var(--wb-buehne-unten);}
+  .ring-scene{position:relative;width:100%;max-width:780px;margin:0 auto;
+    height:var(--wb-ring-hoehe);}
+  .ring-orbit{position:absolute;inset:0;pointer-events:none;overflow:visible;}
+  .ring-orbit .back{fill:none;stroke:var(--line-strong);stroke-width:1.3;stroke-dasharray:5 8;}
+  .ring-orbit .front{fill:none;stroke:var(--line-strong);stroke-width:1.6;}
+  .ring-glow{position:absolute;left:50%;top:44%;width:min(66%,470px);aspect-ratio:1.5/1;
+    transform:translate(-50%,-50%);border-radius:50%;filter:blur(40px);pointer-events:none;
+    background:radial-gradient(closest-side,rgba(242,179,61,.20),transparent 74%);
+    transition:background .5s ease;}
+
+  /* Der Koffer: durchsichtig, vier Fächer, Griff und zwei Schlösser */
+  .case{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:50;
+    width:var(--wb-koffer);pointer-events:none;}
+  .case-handle{display:block;width:44%;height:20px;margin:0 auto -1px;
+    border:3px solid rgba(255,255,255,.34);border-bottom:0;border-radius:11px 11px 0 0;}
+  html[data-theme="light"] .case-handle{border-color:rgba(17,28,44,.26);}
+  .case-body{position:relative;border-radius:14px;padding:13px;aspect-ratio:1/.9;
+    border:1.5px solid rgba(255,255,255,.3);
+    background:linear-gradient(150deg,rgba(175,201,232,.16),rgba(127,168,204,.05) 46%,rgba(234,242,255,.12));
+    backdrop-filter:blur(3px) saturate(1.15);-webkit-backdrop-filter:blur(3px) saturate(1.15);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -10px 22px rgba(255,255,255,.07),
+      0 20px 40px -20px rgba(0,0,0,.6);}
+  html[data-theme="light"] .case-body{border-color:rgba(255,255,255,.95);
+    background:linear-gradient(150deg,rgba(255,255,255,.7),rgba(206,224,245,.34) 48%,rgba(255,255,255,.62));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 34px -20px rgba(20,36,60,.4);}
+  .case-body::before{/* Deckelfuge */
+    content:"";position:absolute;left:0;right:0;top:27%;height:1px;background:rgba(255,255,255,.28);}
+  html[data-theme="light"] .case-body::before{background:rgba(17,28,44,.14);}
+  .case-body::after{/* Glanz über der Ecke */
+    content:"";position:absolute;left:0;top:0;width:76%;height:62%;border-radius:14px 0 60% 0;
+    background:linear-gradient(135deg,rgba(255,255,255,.26),transparent 62%);pointer-events:none;}
+  .clasp{position:absolute;top:calc(27% - 6px);width:15px;height:11px;border-radius:3px;
+    border:1.4px solid rgba(255,255,255,.38);}
+  html[data-theme="light"] .clasp{border-color:rgba(17,28,44,.2);}
+  .clasp.l{left:22%;} .clasp.r{right:22%;}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:9px;height:100%;padding-top:14%;}
+  .slot{border-radius:9px;border:1.3px dashed rgba(255,255,255,.2);
+    background:rgba(255,255,255,.03);transition:none;}
+  html[data-theme="light"] .slot{border-color:rgba(17,28,44,.16);background:rgba(17,28,44,.025);}
+
+  /* Die Klötzchen */
+  .brick{position:absolute;left:0;top:0;width:var(--wb-klotz);aspect-ratio:1/1;
+    border-radius:clamp(14px,2vw,19px);display:grid;place-items:center;text-align:center;
+    padding:6px 5px;will-change:transform,opacity;
+    background:linear-gradient(158deg,var(--c1),var(--c2));
+    box-shadow:0 10px 22px -10px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14) inset,
+      0 -9px 16px rgba(0,0,0,.20) inset,0 7px 12px rgba(255,255,255,.16) inset;}
+  .brick::after{content:"";position:absolute;left:8%;top:6%;width:58%;height:40%;border-radius:50%;
+    background:linear-gradient(160deg,rgba(255,255,255,.46),rgba(255,255,255,0) 72%);pointer-events:none;}
+  .brick .bk{position:relative;z-index:1;display:grid;gap:4px;place-items:center;color:#fff;}
+  .brick svg{width:clamp(18px,2.6vw,23px);height:clamp(18px,2.6vw,23px);fill:none;stroke:currentColor;
+    stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .brick b{font-size:clamp(9px,1.3vw,10.5px);font-weight:600;line-height:1.18;letter-spacing:-.005em;
+    text-shadow:0 1px 2px rgba(0,0,0,.28);}
+
+  /* Die Beschreibung, die vorn aufklappt */
+  .ring-panels{position:relative;width:100%;max-width:560px;margin:clamp(10px,2vw,22px) auto 0;}
+  .rp{position:absolute;left:0;right:0;top:0;opacity:0;visibility:hidden;text-align:center;
+    will-change:opacity,transform;}
+  .rp-state{margin:0 0 9px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--text-3);display:inline-flex;align-items:center;gap:7px;}
+  .rp-state i{width:6px;height:6px;border-radius:50%;background:var(--bc);}
+  .rp h3{margin:0 0 8px;font-family:var(--display);font-weight:700;letter-spacing:-.025em;
+    font-size:clamp(21px,3.4vw,30px);}
+  .rp p{margin:0 auto;color:var(--text-2);font-size:15.5px;max-width:46ch;}
+  .rp-chip{display:none;}
+
+  .ring-when{display:flex;justify-content:space-between;gap:8px;width:100%;margin:13px 0 0;
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
+  .ring-when span{flex:1;text-align:center;transition:color .45s;}
+  .ring-when span:first-child{text-align:left;}
+  .ring-when span:last-child{text-align:right;}
+  .ring-when span.on{color:var(--text);}
+  .ring-rail{width:100%;max-width:660px;margin:clamp(22px,3.4vw,38px) auto 0;}
+  @media (max-width:680px){
+    :root{--wb-strecke-ring:380vh;}
+    .ring-when{font-size:8px;letter-spacing:.02em;gap:6px;}
+    .ring-when span{flex:0 1 auto;white-space:nowrap;}
+    .rp p{font-size:14.5px;}
+  }
+  /* Ohne Bewegung: der Koffer steht still, die vier stehen darunter */
+  .no-pin .ringwrap{height:auto;}
+  .no-pin .ring-stage{position:static;min-height:0;padding-block:0;}
+  .no-pin .ring-scene,.no-pin .ring-rail,.no-pin .ring-when{display:none;}
+  .no-pin .ring-panels{max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));
+    gap:22px;margin-top:8px;}
+  .no-pin .rp{position:static;opacity:1;visibility:visible;transform:none;text-align:left;}
+  .no-pin .rp p{margin:0;}
+  .no-pin .rp-chip{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#fff;
+    margin-bottom:12px;background:linear-gradient(158deg,var(--c1),var(--c2));}
+  .no-pin .rp-chip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round;}
+
+  /* ---------- Person ---------- */
+  .who p{margin:0 0 16px;color:var(--text-2);max-width:58ch;}
+  .who p strong{color:var(--text);font-weight:600;}
+
+  /* Die Bühne: das Foto steht frei in der Mitte, links wofür ich stehe,
+     rechts woher das kommt. Keine Kästen um den Menschen herum. */
+  .stage{position:relative;margin-top:clamp(38px,6vw,64px);
+    display:grid;grid-template-columns:1fr minmax(230px,var(--wb-portraet)) 1fr;
+    gap:clamp(8px,2vw,26px);align-items:center;}
+  .halo{position:absolute;left:50%;top:44%;width:min(720px,104%);aspect-ratio:1.25/1;
+    transform:translate(-50%,-50%);z-index:0;pointer-events:none;border-radius:50%;filter:blur(46px);
+    background:radial-gradient(closest-side,rgba(242,179,61,.16),rgba(99,217,196,.10) 52%,transparent 76%);}
+  /* Im hellen Aussehen steht ein weißes Hemd auf hellem Grund — hinter der
+     Person liegt deshalb ein etwas kräftigeres, kühles Feld, damit die
+     Silhouette eine Kante bekommt. */
+  html[data-theme="light"] .halo{filter:blur(52px);
+    background:radial-gradient(closest-side,rgba(126,152,186,.34),rgba(224,162,31,.16) 46%,
+      rgba(47,168,148,.10) 66%,transparent 80%);}
+  .portrait{position:relative;z-index:1;justify-self:center;width:100%;align-self:end;}
+  .portrait img{display:block;width:100%;height:auto;
+    filter:drop-shadow(0 30px 44px rgba(0,0,0,.46)) saturate(.98) contrast(1.02);
+    /* Der Fuß läuft in die Seite aus, statt abgeschnitten dazustehen */
+    -webkit-mask-image:linear-gradient(to top,transparent 0,#000 15%);
+            mask-image:linear-gradient(to top,transparent 0,#000 15%);}
+  html[data-theme="light"] .portrait img{filter:drop-shadow(0 26px 40px rgba(20,36,60,.22)) contrast(1.01);}
+  .portrait .ph{position:absolute;inset:0;display:grid;place-items:center;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);
+    text-align:center;padding:0 16px;}
+
+  .col{position:relative;z-index:2;display:grid;gap:clamp(9px,1.5vw,15px);align-content:center;}
+  .col > h3{margin:0 0 2px;font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--text-3);}
+  .col.l{justify-items:end;}
+  .col.l > h3{text-align:right;}
+  /* Leichter Versatz, damit die Karten der Silhouette folgen statt zu blocken */
+  .col.l .chip:nth-of-type(2){transform:translateX(9%);}
+  .col.l .chip:nth-of-type(3){transform:translateX(11%);}
+  .col.r .chip:nth-of-type(2){transform:translateX(-9%);}
+  .col.r .chip:nth-of-type(3){transform:translateX(-11%);}
+
+  .chip{display:flex;align-items:center;gap:11px;width:max-content;max-width:min(100%,var(--wb-merkmal));
+    padding:10px 14px 10px 11px;border-radius:14px;
+    background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg);
+    backdrop-filter:blur(var(--wb-glas)) saturate(var(--wb-saettigung));
+    -webkit-backdrop-filter:blur(var(--wb-glas)) saturate(var(--wb-saettigung));}
+  .chip i{width:30px;height:30px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
+    background:var(--amber-soft);color:var(--acc);}
+  .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .chip b{display:block;font-family:var(--mono);font-size:9px;font-weight:400;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--text-3);margin-bottom:2px;}
+  .chip span{display:block;font-size:13.5px;line-height:1.3;letter-spacing:-.005em;color:var(--text);}
+
+  @media (max-width:860px){
+    .stage{grid-template-columns:1fr;gap:20px;}
+    .portrait{order:-1;max-width:210px;margin:0 auto;}
+    .halo{top:22%;width:min(520px,100%);}
+    .col{grid-template-columns:repeat(auto-fit,minmax(154px,1fr));align-items:start;}
+    .col > h3{grid-column:1/-1;margin-bottom:0;}
+    .col.l{justify-items:stretch;}
+    .col.l > h3{text-align:left;}
+    .col .chip{width:auto;transform:none !important;padding:9px 11px;gap:9px;}
+    .chip i{width:26px;height:26px;border-radius:8px;}
+    .chip svg{width:14px;height:14px;}
+    .chip span{font-size:12.5px;}
+  }
+
+  /* ---------- Der Bogen: die Werkzeuge liegen aufgefächert ---------- */
+  .arc{position:relative;margin-top:clamp(52px,8vw,92px);}
+  .arc-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;flex-wrap:wrap;}
+  .arc-head p{margin:0;color:var(--text-2);font-size:15px;max-width:52ch;}
+  .arc-count{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--text-3);white-space:nowrap;}
+  .arc-view{position:relative;margin-inline:calc(50% - 50vw);}
+  .arc-track{--cw:var(--wb-karte);
+    display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;scroll-behavior:smooth;
+    padding:56px calc(50vw - var(--cw)/2) 44px;
+    scrollbar-width:none;-ms-overflow-style:none;cursor:grab;}
+  .arc-track::-webkit-scrollbar{display:none;}
+  .arc-track.is-drag{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none;}
+  .arc-track:focus-visible{outline:2px solid var(--acc);outline-offset:-6px;border-radius:20px;}
+  .pc{flex:0 0 var(--cw);scroll-snap-align:center;position:relative;
+    display:flex;flex-direction:column;min-height:214px;
+    border-radius:17px;padding:17px 17px 15px;border:1px solid var(--line);
+    background:var(--glass);box-shadow:var(--shadow-lg);
+    backdrop-filter:blur(15px) saturate(1.3);-webkit-backdrop-filter:blur(15px) saturate(1.3);
+    transform-origin:50% 190%;will-change:transform,opacity;user-select:none;-webkit-user-select:none;
+    transition:border-color .35s ease,box-shadow .35s ease;}
+  .pc.is-front{border-color:var(--glass-edge);
+    box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.05),0 14px 40px -18px var(--acc);}
+  html[data-theme="light"] .pc.is-front{box-shadow:var(--shadow-lg),0 14px 36px -20px var(--acc);}
+  .pc .no{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--text-3);}
+  .pc h4{margin:9px 0 0;font-family:var(--display);font-size:17.5px;font-weight:700;letter-spacing:-.02em;}
+  .pc p{margin:7px 0 0;color:var(--text-2);font-size:13.5px;line-height:1.5;}
+  .pc .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px;}
+  .pc .tags span{font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--text-3);border:1px solid var(--line);border-radius:100px;padding:3px 8px;}
+  .arc-rail{position:relative;height:2px;border-radius:2px;background:var(--line);
+    max-width:min(340px,70%);margin:6px auto 0;}
+  .arc-thumb{position:absolute;top:-1px;bottom:-1px;left:0;width:26%;border-radius:2px;
+    background:var(--acc);transition:background .45s ease;}
+  .arc-nav{position:absolute;top:calc(50% - 6px);z-index:3;width:38px;height:38px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;color:var(--text-2);
+    background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg);
+    backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+    transform:translateY(-50%);transition:color .25s,opacity .25s;}
+  .arc-nav:hover{color:var(--text);}
+  .arc-nav:focus-visible{outline:2px solid var(--acc);outline-offset:3px;}
+  .arc-nav[disabled]{opacity:.28;pointer-events:none;}
+  .arc-nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .arc-nav.prev{left:max(14px,calc(50vw - 520px));}
+  .arc-nav.next{right:max(14px,calc(50vw - 520px));}
+  @media (pointer:coarse),(max-width:760px){ .arc-nav{display:none;} }
+  @media (max-width:680px){ .arc-track{padding-top:34px;padding-bottom:34px;} }
+
+  /* ---------- Kontakt ---------- */
+  .contact{border:1px solid var(--line);border-radius:20px;padding:clamp(26px,5vw,48px);margin-top:30px;
+    background:linear-gradient(150deg,rgba(242,179,61,.07),rgba(99,217,196,.05) 60%,rgba(255,255,255,.02));}
+  .mail{display:inline-flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;
+    font-size:clamp(19px,3.4vw,32px);letter-spacing:-.02em;margin-top:20px;border-bottom:2px solid transparent;
+    transition:border-color .3s,gap .3s;word-break:break-all;}
+  .mail:hover{border-color:var(--amber);gap:18px;}
+  .contact-meta{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:30px;font-family:var(--mono);font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);}
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;
+    flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--text-3);}
+  footer a:hover{color:var(--text-2);}
+
+
+  /* ---------- Helles Aussehen: Feinschliff ---------- */
+  html[data-theme="light"] .fpill.gilt{background:rgba(47,168,148,.16);color:var(--free-ink);}
+  html[data-theme="light"] .fpill.kommt{background:rgba(198,64,78,.13);color:var(--red-ink);}
+  html[data-theme="light"] .dock-name{color:var(--text-2);}
+  html[data-theme="light"] .dock-bead{color:#11202B;
+    box-shadow:0 0 22px -4px var(--acc),0 8px 18px rgba(20,36,60,.22),inset 0 -6px 14px rgba(0,0,0,.10);}
+  html[data-theme="light"] .dock-wash{opacity:.22;}
+  html[data-theme="light"] .dock-blur{-webkit-backdrop-filter:blur(18px) saturate(1.6);
+    backdrop-filter:blur(18px) saturate(1.6);}
+  html[data-theme="light"] .kit-item{border-color:var(--glass-edge);}
+  html[data-theme="light"] .portrait{border-color:var(--glass-edge);}
+  html[data-theme="light"] .portrait img{filter:saturate(.98) contrast(1.01);}
+  html[data-theme="light"] .frow .s,html[data-theme="light"] .ftot b{color:var(--text);}
+  html[data-theme="light"] .thread-piece{box-shadow:0 0 14px -3px var(--acc);}
+  html[data-theme="light"] .wipe{mix-blend-mode:multiply;}
+  html[data-theme="light"] .fchk i{border-color:var(--line-strong);}
+
+  /* ---------- Umschalter für das Aussehen ---------- */
+  .topright{position:fixed;top:18px;right:18px;z-index:19;display:flex;align-items:center;gap:8px;}
+  .topright .lang{position:static;top:auto;right:auto;}
+  .theme{display:grid;place-items:center;width:34px;height:34px;padding:0;cursor:pointer;
+    border-radius:100px;border:1px solid var(--glass-edge);background:var(--glass);
+    backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+    color:var(--text-3);transition:color .25s,background .25s;}
+  .theme:hover{color:var(--text);}
+  .theme:focus-visible{outline:2px solid var(--acc);outline-offset:3px;}
+  .theme svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;
+    stroke-linecap:round;stroke-linejoin:round;}
+  /* Das Symbol zeigt, wohin der Knopf führt — nicht, wo man ist. */
+  .theme .ic-moon{display:none;}
+  html[data-theme="light"] .theme .ic-moon{display:block;}
+  html[data-theme="light"] .theme .ic-sun{display:none;}
+  @media (max-width:760px){ .topright{top:16px;right:16px;gap:6px;} .theme{width:31px;height:31px;} }
+
+  /* ---------- Zum Schreiben ziehen: Schieber, dann der Brief ---------- */
+  .cta-row{display:flex;align-items:flex-start;gap:26px;flex-wrap:wrap;margin-top:40px;
+    animation:fade .8s ease .58s both;}
+  .unlock{width:min(100%,360px);transition:width .6s cubic-bezier(.2,.8,.3,1);}
+  .unlock.open{width:min(100%,470px);}
+  .slide{position:relative;height:60px;border-radius:100px;
+    background:var(--glass);border:1px solid var(--glass-edge);
+    backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+    box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06);
+    user-select:none;-webkit-user-select:none;touch-action:pan-y;overflow:hidden;}
+  .slide:focus-visible{outline:2px solid var(--acc);outline-offset:4px;}
+  .slide-fill{position:absolute;left:4px;top:4px;bottom:4px;width:0;border-radius:100px;pointer-events:none;
+    background:linear-gradient(90deg,var(--amber-soft),rgba(242,179,61,.3));}
+  .slide-label{position:absolute;inset:0;display:grid;place-items:center;padding-left:46px;pointer-events:none;
+    font-family:var(--display);font-size:15.5px;font-weight:600;letter-spacing:-.005em;
+    background:linear-gradient(90deg,var(--text-2) 0%,var(--text-2) 42%,var(--text) 50%,var(--text-2) 58%,var(--text-2) 100%);
+    background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shimmer 2.8s linear infinite;}
+  @keyframes shimmer{from{background-position:130% 0}to{background-position:-130% 0}}
+  .slide-knob{position:absolute;left:4px;top:4px;width:50px;height:50px;border-radius:50%;
+    display:grid;place-items:center;cursor:grab;color:#12171F;will-change:transform;
+    background:radial-gradient(circle at 36% 26%,#fff6 0%,#fff0 46%),var(--amber);
+    box-shadow:0 6px 14px rgba(0,0,0,.28),inset 0 -6px 14px rgba(0,0,0,.18);
+    transition:transform .55s cubic-bezier(.2,.9,.25,1.12);}
+  .slide.is-drag .slide-knob{transition:none;cursor:grabbing;}
+  .slide.done .slide-knob{cursor:default;}
+  .slide-knob svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .slide-knob .ic-check{display:none;}
+  .slide.done .slide-knob .ic-arrow{display:none;}
+  .slide.done .slide-knob .ic-check{display:block;}
+  .slide.done .slide-label{animation:none;}
+  /* Der Brief fährt aus dem Schlitz und faltet sich zum Formular auf */
+  .env{display:grid;grid-template-rows:0fr;margin-top:14px;scroll-margin-bottom:150px;
+    transition:grid-template-rows .62s cubic-bezier(.2,.8,.3,1);}
+  .env[hidden]{display:none;}
+  .env.open{grid-template-rows:1fr;}
+  .env-in{overflow:hidden;min-height:0;}
+  .paper{position:relative;margin:0;background:var(--paper);color:var(--paper-ink);border-radius:16px;
+    padding:22px 22px 18px;box-shadow:var(--shadow);
+    transform:translateY(-34px) scale(.985);opacity:0;
+    transition:transform .6s cubic-bezier(.2,.8,.3,1) .1s,opacity .4s ease .1s;}
+  .env.open .paper{transform:none;opacity:1;}
+  .paper .field{display:grid;gap:5px;margin-bottom:14px;}
+  .paper label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6A727E;}
+  .paper input,.paper textarea{width:100%;border:0;border-bottom:1px solid rgba(17,28,44,.18);background:transparent;
+    padding:8px 0;font:inherit;font-size:15.5px;line-height:1.45;color:var(--paper-ink);outline:none;border-radius:0;}
+  .paper textarea{min-height:92px;resize:vertical;}
+  .paper input:focus,.paper textarea:focus{border-bottom-color:var(--amber);}
+  .paper ::placeholder{color:#9AA1AB;}
+  .form-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px;}
+  .send{display:inline-flex;align-items:center;gap:9px;background:var(--amber);color:#12171F;border:0;
+    border-radius:100px;padding:11px 18px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;
+    transition:transform .2s,box-shadow .25s;}
+  .send:hover{transform:translateY(-1px);box-shadow:0 10px 22px -10px var(--amber);}
+  .send:focus-visible{outline:2px solid var(--paper-ink);outline-offset:3px;}
+  .send svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .fold{background:none;border:0;padding:8px 4px;cursor:pointer;font-family:var(--mono);font-size:10.5px;
+    letter-spacing:.12em;text-transform:uppercase;color:#6E7683;transition:color .25s;}
+  .fold:hover{color:var(--paper-ink);}
+  .form-msg{margin:10px 0 0;font-size:13.5px;color:#17806D;min-height:18px;}
+  .form-msg.err{color:#C6404E;}
+  .form-note{margin:8px 0 0;font-size:12px;line-height:1.5;color:#7A8290;max-width:50ch;}
+  .form-note a{border-bottom:1px solid rgba(17,28,44,.22);}
+  .cta-side{display:grid;gap:5px;padding-top:18px;}
+  .cta-hint{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--text-3);transition:color .3s;}
+  .cta-mail{font-family:var(--mono);font-size:12.5px;color:var(--text-2);
+    border-bottom:1px solid var(--line);transition:color .25s,border-color .25s;}
+  .cta-mail:hover{color:var(--text);border-color:var(--acc);}
+  @media (max-width:520px){
+    .cta-row{gap:16px;}
+    .unlock,.unlock.open{width:100%;}
+    .cta-side{padding-top:0;}
+    .paper{padding:18px 16px 14px;}
+  }
+  html[data-theme="light"] .slide{box-shadow:0 14px 30px -18px rgba(20,36,60,.35),inset 0 1px 0 rgba(255,255,255,.9);}
+  html[data-theme="light"] .paper{border:1px solid var(--paper-edge);}
+
+  /* ---------- Marke, Sprache ---------- */
+
+  /* ---------- Intro: Kugel umkreist das U und fällt hinein ---------- */
+  .intro{position:fixed;inset:0;z-index:60;background:var(--void);display:grid;place-items:center;
+    padding:24px;transition:opacity .42s ease;}
+  .intro.out{opacity:0;pointer-events:none;}
+  .intro.fly{background:transparent;pointer-events:none;transition:background .45s ease;}
+  .intro-svg{width:min(78vw,620px);height:auto;}
+  .intro-skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-family:var(--mono);
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
+  body.locked{overflow:hidden;}
+  .mark-u{width:19px;height:19px;color:currentColor;flex:0 0 auto;align-self:center;}
+  /* Schleier unter Logo und Sprachschalter: der Inhalt zieht darunter durch,
+     ohne durch die Schrift hindurchzulaufen. */
+  .topveil{position:fixed;top:0;left:0;right:0;height:104px;z-index:18;pointer-events:none;opacity:0;
+    visibility:hidden;transition:opacity .3s ease;
+    background:linear-gradient(to bottom,rgba(var(--veil),1),rgba(var(--veil),.99) 28%,rgba(var(--veil),.9) 52%,
+      rgba(var(--veil),.55) 74%,rgba(var(--veil),0));}
+  .topveil.on{visibility:visible;}
+  @media (max-width:760px){ .topveil{height:86px;} }
+  .brandbar{position:fixed;top:20px;left:22px;z-index:19;opacity:0;}
+  .brandbar.on{opacity:1;transition:opacity .25s ease;}
+  .mark{display:block;color:var(--text);}
+  .lockup{height:38px;width:auto;display:block;}
+  @media (max-width:760px){ .brandbar{left:16px;top:16px;} .lockup{height:32px;} }
+  .lang{position:fixed;top:24px;right:22px;z-index:19;display:inline-flex;align-items:center;gap:6px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--text-3);
+    padding:4px 2px;border-bottom:1px solid transparent;transition:color .25s,border-color .25s;}
+  .lang svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.5;}
+  .lang:hover{color:var(--text);border-color:var(--acc);}
+  .lang:focus-visible{outline:2px solid var(--acc);outline-offset:3px;}
+  @media (max-width:760px){ .lang{top:20px;right:16px;} .brandbar{left:16px;top:16px;} .mark{height:32px;} .mark-text b{font-size:13.5px;} .mark-text em{font-size:8px;letter-spacing:.28em;} }
+  .lang{position:fixed;top:18px;right:18px;z-index:19;display:flex;gap:2px;padding:4px;border-radius:100px;
+    background:var(--glass);border:1px solid var(--glass-edge);backdrop-filter:blur(14px) saturate(1.3);
+    -webkit-backdrop-filter:blur(12px);font-family:var(--mono);font-size:11px;letter-spacing:.1em;}
+  .lang a{padding:5px 11px;border-radius:100px;color:var(--text-3);transition:color .25s,background .25s;}
+  .lang a:hover{color:var(--text);}
+  .lang a[aria-current="true"]{background:var(--glass-active);color:var(--text);}
+  @media (max-width:760px){ .brandbar .mark span{display:none;} .brandbar{left:16px;} }
+
+  /* ---------- Der rote Faden: das Werkstück wandert ---------- */
+  .thread{position:fixed;left:26px;top:0;bottom:0;width:150px;z-index:17;pointer-events:none;display:none;}
+  .thread-line{position:absolute;left:8px;top:14vh;bottom:14vh;width:1px;
+    background:linear-gradient(180deg,transparent,var(--line) 12%,var(--line) 88%,transparent);}
+  .thread-piece{position:absolute;left:0;width:17px;height:17px;border-radius:4px;
+    background:var(--acc);box-shadow:0 0 18px -2px var(--acc);transition:background .45s,box-shadow .45s;
+    transform:translateY(-50%) rotate(45deg);}
+  .thread-label{position:absolute;left:30px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--text-2);transform:translateY(-50%);white-space:nowrap;
+    transition:opacity .3s;}
+  @media (min-width:1180px){ .thread{display:block;} }
+
+  /* ---------- Dock ---------- */
+  .dock{position:fixed;z-index:20;left:50%;bottom:16px;transform:translateX(-50%);
+    touch-action:none;filter:drop-shadow(var(--shadow-lg));}
+  .dock-wash{position:absolute;width:300px;height:190px;left:0;top:0;pointer-events:none;
+    transform:translate(-50%,-14%);opacity:.3;transition:opacity .4s;
+    background:radial-gradient(circle,var(--acc) 0%,transparent 66%);filter:blur(14px);}
+  .dock-blur{position:absolute;inset:0;-webkit-backdrop-filter:blur(16px) saturate(150%);
+    backdrop-filter:blur(16px) saturate(150%);pointer-events:none;}
+  .dock-skin{position:absolute;inset:0;overflow:visible;pointer-events:none;}
+  .dock-plate{fill:url(#plateFill);stroke:url(#plateRim);stroke-width:1;}
+  #plateFill stop:first-child{stop-color:var(--plate-1);}
+  #plateFill stop:last-child{stop-color:var(--plate-2);}
+  #plateRim stop{stop-color:var(--plate-rim);}
+  #mStop1,#mStop2{stop-color:var(--text);}
+  .dock-row{position:absolute;display:flex;align-items:center;}
+  .dock-btn{height:100%;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;
+    color:var(--text-2);transition:color .25s,opacity .3s,transform .3s;}
+  .dock-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+  .dock-btn:hover{color:var(--text);}
+  .dock-btn.is-active{opacity:0;transform:scale(.6);pointer-events:none;}
+  .dock-btn:focus-visible{outline:2px solid var(--acc);outline-offset:-4px;border-radius:12px;}
+  .dock-bead{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;
+    color:#0A0F16;cursor:grab;touch-action:none;
+    background:radial-gradient(circle at 36% 26%,#fff6 0%,#fff0 46%),var(--acc);
+    box-shadow:0 0 26px -2px var(--acc),0 6px 14px rgba(0,0,0,.28),inset 0 -6px 14px rgba(0,0,0,.18);
+    transition:background .45s,box-shadow .45s;}
+  .dock-bead:active{cursor:grabbing;}
+  .dock-bead svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .dock-name{position:absolute;left:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--acc);white-space:nowrap;transform:translateX(-50%);
+    pointer-events:none;transition:color .45s;}
+  .dock-hint{position:absolute;left:50%;top:-22px;margin:0;transform:translateX(-50%);white-space:nowrap;
+    transition:opacity .5s;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--text-3);opacity:.7;pointer-events:none;}
+
+  .wipe{position:fixed;left:0;top:0;width:520px;height:520px;border-radius:50%;z-index:18;pointer-events:none;
+    transform:translate(-50%,-50%) scale(.2);opacity:0;
+    background:radial-gradient(circle,var(--acc) 0%,transparent 62%);}
+  .wipe.go{animation:wipe .9s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes wipe{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}
+                  35%{opacity:.16}
+                  100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
+
+  .reveal-ready{opacity:0;transform:translateY(24px);}
+  .reveal-in{opacity:1;transform:none;transition:opacity .75s cubic-bezier(.2,.8,.3,1),transform .75s cubic-bezier(.2,.8,.3,1);}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+    .reveal-ready{opacity:1;transform:none;}
+  }
+</style>
+
+<script>
+  /* Vor dem ersten Bild: gespeicherte Wahl, sonst die Einstellung des Geräts. */
+  (function(){
+    var t=null;
+    try{ t=localStorage.getItem('wb-theme'); }catch(e){}
+    if(t!=='light' && t!=='dark'){
+      t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+
+<div class="intro" id="intro" aria-hidden="true">
+  <svg class="intro-svg" viewBox="0 -110 760 420" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <radialGradient id="hot" cx="38%" cy="30%" r="76%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset=".24" stop-color="#FFE9A8"/>
+        <stop offset=".58" stop-color="#F2B33D"/>
+        <stop offset=".86" stop-color="#D2691B"/>
+        <stop offset="1" stop-color="#8E3A10"/>
+      </radialGradient>
+      <linearGradient id="uMelt" x1="0" y1="0" x2="0" y2="1">
+        <stop id="mStop1" offset="0.92" stop-color="#EDF0F3"/>
+        <stop id="mStop2" offset="1" stop-color="#EDF0F3"/>
+      </linearGradient>
+      <filter id="glow" x="-120%" y="-120%" width="340%" height="340%">
+        <feGaussianBlur stdDeviation="9"/>
+      </filter>
+      <filter id="goo" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>
+        <feColorMatrix in="b" type="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/>
+      </filter>
+    </defs>
+
+    <g id="introLock">
+      <g id="uHolder" transform="translate(320 0)">
+        <circle id="halo" cx="60" cy="-60" r="26" fill="#F2B33D" opacity="0" filter="url(#glow)"/>
+        <g id="gooGroup">
+          <path id="uPath" d="" fill="none" stroke="url(#uMelt)" stroke-width="22"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse id="dot" cx="60" cy="-60" rx="18.5" ry="18.5" fill="url(#hot)"/>
+        </g>
+        <ellipse id="gloss" cx="54" cy="-68" rx="6.4" ry="4.4" fill="#FFFFFF" opacity=".55"/>
+      </g>
+      <g id="lockShift" transform="translate(0 0)">
+        <g transform="translate(453.2 7.15) scale(0.6130)">
+          <g id="introWord" opacity="0" transform="translate(-30 0)">
+            <g transform="translate(0 0)" fill="none" stroke="currentColor" stroke-width="15"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M2,4 L25,96 L46,34 L67,96 L90,4" transform="translate(0 0)"/><path d="M0,4 V96 M0,4 H54 M0,50 H44 M0,96 H54" transform="translate(112 0)"/><path d="M0,96 V4 H34 A24,24 0 0 1 34,52 H0 M30,52 L62,96" transform="translate(188 0)"/><path d="M0,4 V96 M60,4 L4,52 M22,38 L62,96" transform="translate(272 0)"/><path d="M0,4 V96 M0,4 H30 A23,23 0 0 1 30,50 H0 M0,50 H32 A23,23 0 0 1 32,96 H0" transform="translate(356 0)"/><path d="M2,96 L38,4 L74,96 M16,66 H60" transform="translate(438 0)"/><path d="M0,96 V4 L68,96 V4" transform="translate(534 0)"/><path d="M0,4 V96 M60,4 L4,52 M22,38 L62,96" transform="translate(622 0)"/></g>
+            <g transform="translate(40.5 120) scale(0.4)" fill="none" stroke="currentColor" stroke-width="22.5"
+               stroke-linecap="round" stroke-linejoin="round" opacity=".72"><path d="M0,4 V64 A32,32 0 0 0 64,64 V4" transform="translate(0 0)"/><path d="M0,96 V4 L68,96 V4" transform="translate(124 0)"/><path d="M2,4 L38,96 L74,4" transform="translate(252 0)"/><path d="M0,4 V96 M0,4 H54 M0,50 H44 M0,96 H54" transform="translate(388 0)"/><path d="M0,96 V4 H34 A24,24 0 0 1 34,52 H0 M30,52 L62,96" transform="translate(504 0)"/><path d="M0,96 V4 H34 A24,24 0 0 1 34,52 H0 M30,52 L62,96" transform="translate(628 0)"/><path d="M2,4 V96" transform="translate(752 0)"/><path d="M62,22 A34,34 0 1 0 62,78" transform="translate(816 0)"/><path d="M0,4 V96 M64,4 V96 M0,50 H64" transform="translate(944 0)"/><path d="M0,4 H64 M32,4 V96" transform="translate(1068 0)"/></g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<div class="topveil" id="topveil" aria-hidden="true"></div>
+
+<div class="brandbar">
+  <a class="mark" href="#start" aria-label="Werkbank Unverricht — zum Seitenanfang">
+    <svg viewBox="-12 -15.5 902.8235294117646 190.4" class="lockup" role="img" aria-label="Werkbank Unverricht">
+      <g id="hdrLock" color="inherit">
+        <g transform="translate(0 -3.5) scale(1.6314) translate(-15 -5)">
+          <path d="M26,16 V62 A34,34 0 0 0 94,62 V16" fill="none" stroke="currentColor" stroke-width="22"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="60" cy="64" r="18.5" fill="var(--acc)"/>
+        </g>
+        <g transform="translate(192.8235294117647 0)" fill="none" stroke="currentColor" stroke-width="15"
+           stroke-linecap="round" stroke-linejoin="round"><path d="M2,4 L25,96 L46,34 L67,96 L90,4" transform="translate(0 0)"/><path d="M0,4 V96 M0,4 H54 M0,50 H44 M0,96 H54" transform="translate(112 0)"/><path d="M0,96 V4 H34 A24,24 0 0 1 34,52 H0 M30,52 L62,96" transform="translate(188 0)"/><path d="M0,4 V96 M60,4 L4,52 M22,38 L62,96" transform="translate(272 0)"/><path d="M0,4 V96 M0,4 H30 A23,23 0 0 1 30,50 H0 M0,50 H32 A23,23 0 0 1 32,96 H0" transform="translate(356 0)"/><path d="M2,96 L38,4 L74,96 M16,66 H60" transform="translate(438 0)"/><path d="M0,96 V4 L68,96 V4" transform="translate(534 0)"/><path d="M0,4 V96 M60,4 L4,52 M22,38 L62,96" transform="translate(622 0)"/></g>
+        <g transform="translate(233.3 120) scale(0.4)" fill="none" stroke="currentColor" stroke-width="22.5"
+           stroke-linecap="round" stroke-linejoin="round" opacity=".72"><path d="M0,4 V64 A32,32 0 0 0 64,64 V4" transform="translate(0 0)"/><path d="M0,96 V4 L68,96 V4" transform="translate(124 0)"/><path d="M2,4 L38,96 L74,4" transform="translate(252 0)"/><path d="M0,4 V96 M0,4 H54 M0,50 H44 M0,96 H54" transform="translate(388 0)"/><path d="M0,96 V4 H34 A24,24 0 0 1 34,52 H0 M30,52 L62,96" transform="translate(504 0)"/><path d="M0,96 V4 H34 A24,24 0 0 1 34,52 H0 M30,52 L62,96" transform="translate(628 0)"/><path d="M2,4 V96" transform="translate(752 0)"/><path d="M62,22 A34,34 0 1 0 62,78" transform="translate(816 0)"/><path d="M0,4 V96 M64,4 V96 M0,50 H64" transform="translate(944 0)"/><path d="M0,4 H64 M32,4 V96" transform="translate(1068 0)"/></g>
+      </g></svg>
+  </a>
+</div>
+<div class="topright">
+  <button class="theme" id="themeBtn" type="button" aria-pressed="false" aria-label="Helles Aussehen einschalten">
+    <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2z"/></svg>
+    <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.1M12 19.3v2.1M4.2 4.2l1.5 1.5M18.3 18.3l1.5 1.5M2.6 12h2.1M19.3 12h2.1M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></svg>
+  </button>
+  <a class="lang" href="en/index.html" hreflang="en" lang="en" title="Switch to English" aria-label="Auf Englisch wechseln">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c4.4 4.8 4.4 12.4 0 17.2M12 3.4c-4.4 4.8-4.4 12.4 0 17.2"/></svg>
+    EN
+  </a>
+</div>
+
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="thread" id="thread" aria-hidden="true">
+  <div class="thread-line"></div>
+  <div class="thread-piece" id="piece"></div>
+  <div class="thread-label" id="pieceLabel">Zettel</div>
+</div>
+
+<div class="page">
+
+  <section class="hero" id="start">
+    <h1>
+      <span class="line"><span>Prozesse <em>sichtbar</em> machen.</span></span>
+    </h1>
+    <p class="hero-sub">Wo bleibt die Zeit, welcher Auftrag hat sich gelohnt, welche Rechnung ist noch offen? Kleine Betriebe brauchen dafür kein großes System — sondern ein Werkzeug, das genau den eigenen Ablauf abbildet. Im Browser, ohne Installation.</p>
+    <div class="cta-row">
+      <div class="unlock" id="unlock">
+        <div class="slide" id="slide" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+             aria-label="Zum Schreiben nach rechts ziehen">
+          <span class="slide-fill" id="slideFill" aria-hidden="true"></span>
+          <span class="slide-label" id="slideLabel" aria-hidden="true"><span class="lt">Nachricht schreiben</span></span>
+          <span class="slide-knob" id="knob" aria-hidden="true">
+            <svg class="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <svg class="ic-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 7"/></svg>
+          </span>
+        </div>
+        <div class="env" id="env" hidden>
+          <div class="env-in">
+            <form class="paper" id="contactForm" data-endpoint="" novalidate>
+              <div class="field">
+                <label for="fMail">E-Mail</label>
+                <input type="email" id="fMail" name="email" required autocomplete="email" placeholder="name@betrieb.de">
+              </div>
+              <div class="field">
+                <label for="fText">Was heute von Hand läuft</label>
+                <textarea id="fText" name="text" required placeholder="Zwei Sätze genügen."></textarea>
+              </div>
+              <div class="form-foot">
+                <button class="send" type="submit">Absenden
+                  <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                <button class="fold" type="button" id="foldBtn">Zuklappen</button>
+              </div>
+              <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+              <p class="form-note">Solange kein Dienst dahinter hängt, öffnet Absenden das E-Mail-Programm mit dem fertigen Text. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+      <span class="cta-side">
+        <span class="cta-hint" id="ctaHint">Nach rechts ziehen</span>
+        <a class="cta-mail" id="ctaMail" href="mailto:maik.unverricht@hotmail.de">maik.unverricht@hotmail.de</a>
+      </span>
+    </div>
+
+
+    <div class="record">
+      <p><b>Seit drei Jahren</b> baue ich maßgeschneiderte Software für kleine Unternehmen — damit Arbeitsschritte sichtbar und ausführbar werden und der Betrieb sich besser organisieren kann.</p>
+      <div class="refs">
+        <span class="refs-label">Unter anderem für</span>
+        <span class="ref">yoRfit</span>
+        <span class="sep">·</span>
+        <span class="ref">Markus Lorenz Ingenieurbüro</span>
+      </div>
+    </div>
+
+
+
+  </section>
+
+  <section id="problem">
+    <p class="eyebrow">Das Problem</p>
+    <h2>Was nicht festgehalten wird, wird nicht bezahlt.</h2>
+    <p class="sec-note">Bei Dienstleistern entsteht Arbeit im Vorbeigehen: ein Anruf, eine Auskunft, ein kurzer Blick in die Unterlagen. Abrechenbar ist sie trotzdem — vorausgesetzt, sie steht irgendwo.</p>
+
+    <div class="flow short soft" data-col="238,142,106|233,120,98|226,88,100">
+      <div class="flow-stage">
+        <div class="ticks" aria-hidden="true"></div>
+        <div class="wash" aria-hidden="true"></div>
+
+        <div class="flow-rail">
+          <div class="frail" aria-hidden="true">
+            <u class="ffill" style="width:0%"></u>
+            <div class="fdots"><b class="on"></b><b></b><b></b></div>
+          </div>
+          <p class="fwhen"><span class="on">Mittwoch, 9:12</span><span>Freitag, 16:30</span><span>Monatsende</span></p>
+        </div>
+
+        <div class="fscenes">
+
+          <div class="fs" data-i="0">
+            <h3 data-rise="0">Der Anruf zwischendurch</h3>
+            <p class="flead" data-rise="1">Zwölf Minuten Auskunft am Telefon, danach gleich weiter. Abends weiß niemand mehr, ob es zehn waren oder zwanzig — und zu welchem Projekt sie gehörten.</p>
+            <div class="day" aria-hidden="true">
+              <div class="day-rail">
+                <span class="blk" style="--a:2%;--w:21%"><b>Projekt A</b></span>
+                <span class="blk" style="--a:33%;--w:26%"><b>Vor Ort</b></span>
+                <span class="blk" style="--a:68%;--w:24%"><b>Projekt B</b></span>
+                <span class="sliver" style="--a:26%"><i class="pz" data-at=".08" data-gone=".52"></i><u class="pz" data-at=".56"></u></span>
+                <span class="sliver" style="--a:29.5%"><i class="pz" data-at=".14" data-gone=".56"></i><u class="pz" data-at=".60"></u></span>
+                <span class="sliver" style="--a:62%"><i class="pz" data-at=".20" data-gone=".60"></i><u class="pz" data-at=".64"></u></span>
+                <span class="sliver" style="--a:65%"><i class="pz" data-at=".26" data-gone=".64"></i><u class="pz" data-at=".68"></u></span>
+                <span class="sliver" style="--a:94%"><i class="pz" data-at=".32" data-gone=".68"></i><u class="pz" data-at=".72"></u></span>
+              </div>
+              <div class="day-hours"><span>8:00</span><span>13:00</span><span>18:00</span></div>
+            </div>
+            <p class="pic-l pz" data-at=".74">Die Blöcke stehen im Kalender. Was dazwischen liegt, nirgends.</p>
+          </div>
+
+          <div class="fs" data-i="1">
+            <h3 data-rise="0">Der Stapel wächst</h3>
+            <p class="flead" data-rise="1">Zettel, Kalendereinträge, Notizen in drei Programmen. Nichts davon ist falsch. Zusammen ergibt es trotzdem keine Rechnung.</p>
+            <div class="scraps" aria-hidden="true">
+              <span class="scrap" style="--x:0;--y:0;--r:-3.5deg">
+                <b class="pz" data-at=".04" data-up="1"><em>Zettel</em>Meier angerufen — 15 min?</b></span>
+              <span class="scrap" style="--x:38%;--y:44px;--r:2.5deg">
+                <b class="pz" data-at=".16" data-up="1"><em>Kalender</em>Do 14:00 vor Ort · Fahrt?</b></span>
+              <span class="scrap" style="--x:6%;--y:90px;--r:1.5deg">
+                <b class="pz" data-at=".28" data-up="1"><em>Chat</em>„kurz reingeschaut, 10 min"</b></span>
+              <span class="scrap" style="--x:48%;--y:128px;--r:-2deg">
+                <b class="pz" data-at=".40" data-up="1"><em>Notizbuch</em>3 × Auskunft, Dienstag</b></span>
+            </div>
+            <p class="sum pz" data-at=".62"><i>Σ</i><span>vier Quellen, keine Summe</span></p>
+          </div>
+
+          <div class="fs" data-i="2">
+            <h3 data-rise="0">Großzügig geschätzt</h3>
+            <p class="flead" data-rise="1">Wer nicht genau erfasst, rundet im Zweifel nach unten. Über ein Jahr summiert sich daraus mehr, als die meisten vermuten.</p>
+            <div class="gap2" aria-hidden="true">
+              <div class="hrow"><span>geleistet</span><div class="htrack"><u class="hb" style="--w:100%"></u></div></div>
+              <div class="hrow done"><span>abgerechnet</span><div class="htrack"><u class="hb" style="--w:74%"></u><i class="gapfill pz" data-at=".44"></i></div></div>
+              <p class="miss pz" data-at=".46"><u></u>nicht erfasst</p>
+            </div>
+            <p class="calc pz" data-at=".54"><span class="calc-l">20 min am Tag &nbsp;·&nbsp; 220 Tage &nbsp;·&nbsp; 85 € die Stunde</span>
+              <b><span class="cnum" data-to="6200">6.200</span> <span class="calc-u">€ im Jahr</span></b></p>
+            <p class="pic-l pz" data-at=".80">Beispielrechnung mit runden Zahlen — keine Statistik.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="werkzeug">
+    <p class="eyebrow">Das erste Werkzeug</p>
+    <h2>Zeit, Rechnung, E-Rechnung — mehr nicht.</h2>
+    <p class="sec-note">Bewusst klein gehalten. Ein Werkzeug, das eine Sache vollständig erledigt, ist mehr wert als eine Plattform, die zehn Dinge halb kann.</p>
+    <p class="sec-note" style="margin-top:14px">Drei Momente, ein Ablauf: während der Arbeit, am Ende der Woche, Minuten später. Was im ersten steht, trägt die beiden anderen.</p>
+    <div class="flow" data-col="99,217,196|242,179,61|111,182,232">
+      <div class="flow-stage">
+        <div class="ticks" aria-hidden="true"></div>
+        <div class="wash" aria-hidden="true"></div>
+
+        <div class="flow-rail">
+          <div class="frail" aria-hidden="true">
+            <u class="ffill" style="width:0%"></u>
+            <div class="fdots"><b class="on"></b><b></b><b></b></div>
+          </div>
+          <p class="fwhen"><span class="on">Während der Arbeit</span><span>Am Ende der Woche</span><span>Minuten später</span></p>
+        </div>
+
+        <div class="fscenes">
+
+          <div class="fs" data-i="0">
+            <h3>Die Zeit läuft mit</h3>
+            <p class="flead">Jeder Anruf, jede Fahrt, jeder Handgriff — gebucht auf Projekt und Tätigkeit, sekundengenau. Ein Griff aufs Telefon, mehr ist es nicht.</p>
+            <div class="fbars">
+            <div class="fbar" style="--h:65.0%;--d:0.00s"><em>6,5 h</em><u></u></div>
+            <div class="fbar" style="--h:80.0%;--d:0.08s"><em>8 h</em><u></u></div>
+            <div class="fbar" style="--h:42.5%;--d:0.16s"><em>4,25 h</em><u></u></div>
+            <div class="fbar" style="--h:75.0%;--d:0.24s"><em>7,5 h</em><u></u></div>
+            <div class="fbar" style="--h:30.0%;--d:0.32s"><em>3 h</em><u></u></div>
+            </div>
+            <div class="fdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span></div>
+            <p class="fnote">Woche 38 · erfasst <b>29,25 h</b></p>
+          </div>
+
+          <div class="fs" data-i="1">
+            <h3>Aus Stunden wird die Rechnung</h3>
+            <p class="flead">Positionen, Steuer, Nummernkreis — nichts davon wird ein zweites Mal getippt. Was erfasst wurde, steht da.</p>
+            <div class="frows">
+            <div class="frow" style="--d:0.00s"><span class="d">14.09.</span><span>Beratung</span><span class="q">6,5</span><span class="s">552,50 €</span></div>
+            <div class="frow" style="--d:0.07s"><span class="d">15.09.</span><span>Umsetzung</span><span class="q">8</span><span class="s">680,00 €</span></div>
+            <div class="frow" style="--d:0.14s"><span class="d">16.09.</span><span>Beratung</span><span class="q">4,25</span><span class="s">361,25 €</span></div>
+            <div class="frow" style="--d:0.21s"><span class="d">17.09.</span><span>Umsetzung</span><span class="q">7,5</span><span class="s">637,50 €</span></div>
+            <div class="frow" style="--d:0.28s"><span class="d">18.09.</span><span>Abstimmung</span><span class="q">3</span><span class="s">255,00 €</span></div>
+            </div>
+            <p class="ftot"><span>Rechnungsbetrag</span><b>2.958,64 €</b><i>29,25 h · 85 € · zzgl. 19 % USt</i></p>
+          </div>
+
+          <div class="fs" data-i="2">
+            <h3>Geprüft raus, nicht gehofft</h3>
+            <p class="flead">XRechnung und ZUGFeRD, validiert vor dem Versand. Was nicht durch die Prüfung geht, verlässt das Haus nicht.</p>
+            <div class="fchecks">
+            <div class="fchk" style="--d:0.35s"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.7 9 10 3.2"/></svg></i>Pflichtfelder vollständig</div>
+            <div class="fchk" style="--d:0.65s"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.7 9 10 3.2"/></svg></i>Leitweg-ID gültig</div>
+            <div class="fchk" style="--d:0.95s"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.7 9 10 3.2"/></svg></i>Summen stimmen überein</div>
+            <div class="fchk" style="--d:1.25s"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.7 9 10 3.2"/></svg></i>Schema-Prüfung bestanden</div>
+            </div>
+            <pre class="fxml"><b>&lt;ram:ID&gt;</b><u>2026-0148</u><b>&lt;/ram:ID&gt;</b>
+<b>&lt;ram:TypeCode&gt;</b><u>380</u><b>&lt;/ram:TypeCode&gt;</b>
+<b>&lt;ram:BuyerReference&gt;</b><u>991-12345-67</u><b>&lt;/ram:BuyerReference&gt;</b>
+<b>&lt;ram:BilledQuantity&gt;</b><u>29.25</u><b>&lt;/ram:BilledQuantity&gt;</b>
+<b>&lt;ram:GrandTotalAmount&gt;</b><u>2958.64</u><b>&lt;/ram:GrandTotalAmount&gt;</b></pre>
+            <p class="fstamp">Prüfprotokoll abgelegt · Rechnung übergeben</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <p class="sec-note" style="margin-top:44px">Dazu gehört, was nach dem Versand kommt:</p>
+    <div class="fns">
+      <div class="fn"><h3>Offene Posten sehen</h3><p>Wer hat bezahlt, wer nicht, seit wann. Die Frage, die über die Liquidität entscheidet.</p></div>
+      <div class="fn"><h3>Sauber übergeben</h3><p>Export für den Steuerberater, unveränderbare Buchungen, alles nachvollziehbar — die Anforderungen der GoBD sind mitgedacht.</p></div>
+      <div class="fn"><h3>Die Daten bleiben im Betrieb</h3><p>Vollständiger Export jederzeit, ohne Nachfrage. Bleiben soll man, weil es gut ist — nicht, weil man nicht wegkommt.</p></div>
+    </div>
+  </section>
+
+  <section id="stichtag">
+    <p class="eyebrow">Was dazukommt</p>
+    <h2>Die E-Rechnung wird Pflicht — in Stufen.</h2>
+    <p class="sec-note">Empfangen müssen schon heute alle. Versenden müssen ab 2027 die Größeren, ab 2028 praktisch alle. Für kleine Betriebe heißt das: Zeit bis 2028 — aber wer bis dahin Rechnungen in Word schreibt, stellt dann alles auf einmal um.</p>
+
+    <div class="flow" data-col="99,217,196|242,179,61|232,100,110">
+      <div class="flow-stage">
+        <div class="ticks" aria-hidden="true"></div>
+        <div class="wash" aria-hidden="true"></div>
+
+        <div class="flow-rail">
+          <div class="frail" aria-hidden="true">
+            <u class="ffill" style="width:0%"></u>
+            <div class="fdots"><b class="on"></b><b></b><b></b></div>
+          </div>
+          <p class="fwhen"><span class="on">seit 01.01.2025</span><span>ab 01.01.2027</span><span>ab 01.01.2028</span></p>
+        </div>
+
+        <div class="fscenes">
+
+          <div class="fs" data-i="0">
+            <p class="fmeta"><span class="fpill gilt" data-rise="0">gilt</span><span class="fdate" data-rise="0">seit 01.01.2025</span></p>
+            <p class="fyear" data-rise="1">2025</p>
+            <h3 data-rise="2">Empfangen müssen alle</h3>
+            <p class="flead" data-rise="3">Jedes inländische Unternehmen muss E-Rechnungen entgegennehmen können — auch Kleinunternehmer. Ein PDF-Postfach genügt dafür nicht.</p>
+            <p class="fleft" data-rise="4" data-date="01.01.2025"></p>
+          </div>
+
+          <div class="fs" data-i="1">
+            <p class="fmeta"><span class="fpill kommt" data-rise="0">kommt</span><span class="fdate" data-rise="0">ab 01.01.2027</span></p>
+            <p class="fyear" data-rise="1">2027</p>
+            <h3 data-rise="2">Versenden ab 800.000 € Umsatz</h3>
+            <p class="flead" data-rise="3">Wer im Vorjahr mehr als 800.000 € umgesetzt hat, muss seine B2B-Rechnungen im strukturierten Format ausstellen.</p>
+            <p class="fleft" data-rise="4" data-date="01.01.2027"></p>
+          </div>
+
+          <div class="fs" data-i="2">
+            <p class="fmeta"><span class="fpill kommt" data-rise="0">kommt</span><span class="fdate" data-rise="0">ab 01.01.2028</span></p>
+            <p class="fyear" data-rise="1">2028</p>
+            <h3 data-rise="2">Versenden müssen praktisch alle</h3>
+            <p class="flead" data-rise="3">Die Übergangsfrist endet. Ausnahmen bleiben für Kleinbeträge und einzelne Sonderfälle — die Regel ist dann die E-Rechnung.</p>
+            <p class="fleft" data-rise="4" data-date="01.01.2028"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="sec-note">Ich habe XRechnung bereits gebaut — für eine Kanzlei, die damit bei Gerichten abrechnet, inklusive Leitweg-ID-Prüfung und Validierung. Das ist kein Punkt auf einer Wunschliste, das läuft.</p>
+  </section>
+
+  <section id="kasten">
+    <p class="eyebrow">Was daraus wird</p>
+    <h2>Ein Werkzeugkasten, kein Bauchladen</h2>
+    <p class="sec-note">Jedes Werkzeug funktioniert für sich. Wer nur Zeiten erfassen will, bekommt nicht ungefragt eine Auftragsverwaltung dazu. Wer mehr braucht, findet dieselben Daten wieder — einmal erfasst, überall verwendbar.</p>
+    <p class="sec-note" style="margin-top:14px">Vier Stationen eines Umlaufs: was ich getan habe, ob das Geld kam, was ich zusagen kann, was ich zugesagt habe — und von dort wieder in die Zeiterfassung.</p>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="ic-zeit" viewBox="0 0 24 24"><circle cx="12" cy="13.6" r="7.4"/><path d="M12 9.8v3.8l2.6 2M9.4 3.4h5.2M12 3.4v2.8"/></symbol>
+      <symbol id="ic-posten" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M14.6 9.1a3.6 3.6 0 1 0 0 5.8"/><path d="M8.2 11h5M8.2 13.2h5"/></symbol>
+      <symbol id="ic-kapa" viewBox="0 0 24 24"><rect x="3.4" y="5.2" width="13" height="3.6" rx="1.8"/><rect x="6.6" y="10.2" width="14" height="3.6" rx="1.8"/><rect x="3.4" y="15.2" width="9.6" height="3.6" rx="1.8"/></symbol>
+      <symbol id="ic-auftrag" viewBox="0 0 24 24"><path d="M6.4 3.8h11.2v16.4H6.4z"/><path d="M9.2 3.8V2.6h5.6v1.2"/><path d="m9.2 13 2.2 2.2 4.2-4.6"/><path d="M9 8.2h6"/></symbol>
+    </defs></svg>
+
+    <div class="ringwrap" id="ringwrap">
+      <div class="ring-stage">
+        <div class="ring-scene" id="ringScene">
+          <div class="ring-glow" id="ringGlow" aria-hidden="true"></div>
+          <svg class="ring-orbit" id="ringOrbit" aria-hidden="true" preserveAspectRatio="none">
+            <path class="back" id="orbBack" d=""/>
+            <path class="front" id="orbFront" d=""/>
+          </svg>
+
+          <div class="case" aria-hidden="true">
+            <span class="case-handle"></span>
+            <div class="case-body">
+              <span class="clasp l"></span><span class="clasp r"></span>
+              <div class="slots">
+                <span class="slot"></span><span class="slot"></span>
+                <span class="slot"></span><span class="slot"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="brick" style="--c1:#F7CB74;--c2:#D8921B" aria-hidden="true">
+            <span class="bk"><svg><use href="#ic-zeit"></use></svg><b>Zeit &amp; Rechnung</b></span></div>
+          <div class="brick" style="--c1:#F3A582;--c2:#CF6039" aria-hidden="true">
+            <span class="bk"><svg><use href="#ic-posten"></use></svg><b>Offene Posten</b></span></div>
+          <div class="brick" style="--c1:#8FC6EE;--c2:#3C7FC6" aria-hidden="true">
+            <span class="bk"><svg><use href="#ic-kapa"></use></svg><b>Kapazität</b></span></div>
+          <div class="brick" style="--c1:#8AE2CE;--c2:#2A9A83" aria-hidden="true">
+            <span class="bk"><svg><use href="#ic-auftrag"></use></svg><b>Angebote &amp; Aufträge</b></span></div>
+        </div>
+
+        <div class="ring-panels" id="ringPanels">
+          <div class="rp" style="--bc:#F2B33D;--c1:#F7CB74;--c2:#D8921B">
+            <span class="rp-chip" aria-hidden="true"><svg><use href="#ic-zeit"></use></svg></span>
+            <p class="rp-state"><i></i>In Arbeit</p>
+            <h3>Zeit &amp; Rechnung</h3>
+            <p>Der Anfang. Stunden erfassen, Rechnung erzeugen, E-Rechnung verschicken.</p>
+          </div>
+          <div class="rp" style="--bc:#EE8E6A;--c1:#F3A582;--c2:#CF6039">
+            <span class="rp-chip" aria-hidden="true"><svg><use href="#ic-posten"></use></svg></span>
+            <p class="rp-state"><i></i>Geplant</p>
+            <h3>Offene Posten</h3>
+            <p>Wer hat bezahlt, wer nicht, seit wann. Die Frage, die über die Liquidität entscheidet.</p>
+          </div>
+          <div class="rp" style="--bc:#6FB6E8;--c1:#8FC6EE;--c2:#3C7FC6">
+            <span class="rp-chip" aria-hidden="true"><svg><use href="#ic-kapa"></use></svg></span>
+            <p class="rp-state"><i></i>Geplant</p>
+            <h3>Kapazitätsplanung</h3>
+            <p>Wie viel ist nächsten Monat schon vergeben, wie viel ist noch frei. Aus der Serienentwicklung mitgebracht.</p>
+          </div>
+          <div class="rp" style="--bc:#63D9C4;--c1:#8AE2CE;--c2:#2A9A83">
+            <span class="rp-chip" aria-hidden="true"><svg><use href="#ic-auftrag"></use></svg></span>
+            <p class="rp-state"><i></i>Als Nächstes</p>
+            <h3>Angebote &amp; Aufträge</h3>
+            <p>Vom Kostenvoranschlag zum Auftrag zur Rechnung — dieselben Positionen, einmal erfasst.</p>
+          </div>
+        </div>
+
+        <div class="ring-rail">
+          <div class="frail" aria-hidden="true">
+            <u class="ffill" style="width:0%"></u>
+            <div class="fdots"><b class="on"></b><b></b><b></b><b></b></div>
+          </div>
+          <p class="ring-when"><span class="on">Zeit &amp; Rechnung</span><span>Offene Posten</span><span>Kapazität</span><span>Angebote</span></p>
+        </div>
+      </div>
+    </div>
+
+    <p class="sec-note" style="margin-top:34px">Darunter liegt, was alle vier brauchen: <strong>Kunden und Stammdaten</strong>. Kein eigenes Werkzeug, sondern der Boden des Koffers — einmal gepflegt, überall dieselbe Adresse, dieselbe Leitweg-ID, derselbe Stundensatz.</p>
+  </section>
+
+  <section id="wer">
+    <p class="eyebrow">Wer das baut</p>
+    <h2>Maik Unverricht</h2>
+    <div class="who">
+      <p>Seit über 14 Jahren entwickle ich Software, die im Fahrzeug funktionieren muss — <strong>Abgasnachbehandlung und Diagnose</strong>, Bereiche, in denen Fehler teuer und Fristen gesetzlich sind. Zuletzt als Product Owner. Daraus wird jetzt etwas für Leute, die dasselbe Problem haben, aber keine Zeit, es selbst zu lösen. <strong>Eine Person, kein Investor</strong> — was hier gebaut wird, muss funktionieren, nicht wachsen.</p>
+
+      <div class="stage">
+        <div class="halo" aria-hidden="true"></div>
+
+        <div class="col l">
+          <h3>Wofür ich stehe</h3>
+          <div class="chip">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.1"/></svg></i>
+            <span><b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld</span>
+          </div>
+          <div class="chip">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.4a1.7 1.7 0 0 1 3.4 0V11"/><path d="M12.4 11V9.4a1.6 1.6 0 0 1 3.2 0V11"/><path d="M15.6 11.4v-1a1.6 1.6 0 0 1 3.2 0V15a5.5 5.5 0 0 1-5.5 5.5h-1.4A5.7 5.7 0 0 1 6.4 16l-1.2-2.6a1.6 1.6 0 0 1 2.6-1.8L9 13.4"/></svg></i>
+            <span><b>Anfassbar</b>Ziehen und schieben statt Eingabemaske</span>
+          </div>
+          <div class="chip">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.5 4.5 13.6h6.2l-.9 7.9 8.7-11.1h-6.2z"/></svg></i>
+            <span><b>Sofort</b>Jede Änderung zeigt gleich ihre Folge</span>
+          </div>
+          <div class="chip">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16M4 10.5h11M4 15.5h16M4 20.5h8"/></svg></i>
+            <span><b>Klartext</b>„offen“ und „bezahlt“ — nicht „Status 3“</span>
+          </div>
+        </div>
+
+        <div class="portrait">
+          <picture>
+            <source srcset="portrait-cut.webp" type="image/webp">
+            <img src="portrait-cut.png" width="677" height="913" loading="lazy" decoding="async" alt="Maik Unverricht">
+          </picture>
+        </div>
+
+        <div class="col r">
+          <h3>Woher das kommt</h3>
+          <div class="chip">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 15.5v-3l1.8-4.3A2.4 2.4 0 0 1 7.5 6.7h9a2.4 2.4 0 0 1 2.2 1.5l1.8 4.3v3"/><path d="M3.5 12.5h17M6.5 15.5v1.8M17.5 15.5v1.8"/><circle cx="7.4" cy="15.4" r="1.1"/><circle cx="16.6" cy="15.4" r="1.1"/></svg></i>
+            <span><b>14+ Jahre</b>Embedded-Software, die im Fahrzeug laufen muss</span>
+          </div>
+          <div class="chip">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.6M12 18.6v2.6M4.5 4.5l1.9 1.9M17.6 17.6l1.9 1.9M2.8 12h2.6M18.6 12h2.6M4.5 19.5l1.9-1.9M17.6 6.4l1.9-1.9"/></svg></i>
+            <span><b>Fachgebiet</b>Abgasnachbehandlung und Diagnose, Serienentwicklung</span>
+          </div>
+          <div class="chip">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M8 8.5v7M13 8.5v4M18 8.5v9.5"/></svg></i>
+            <span><b>Zuletzt</b>Product Owner — Anforderungen, Termine, Abnahme</span>
+          </div>
+          <div class="chip">
+            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 21.5 8.6 12 13.2 2.5 8.6z"/><path d="M6.4 10.6V16c0 1.5 2.5 2.8 5.6 2.8s5.6-1.3 5.6-2.8v-5.4"/></svg></i>
+            <span><b>Ausbildung</b>M.Eng. Electronic Systems Engineering</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arc">
+      <div class="arc-head">
+        <p>Was bisher entstanden ist — Werkzeuge, die gebaut wurden, weil sie in der eigenen Arbeit gefehlt haben.</p>
+        <span class="arc-count" id="arcCount">01 / 09</span>
+      </div>
+
+      <div class="arc-view">
+        <button class="arc-nav prev" id="arcPrev" type="button" aria-label="Vorheriges Werkzeug">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+        <button class="arc-nav next" id="arcNext" type="button" aria-label="Nächstes Werkzeug">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+
+        <div class="arc-track" id="arcTrack" tabindex="0" role="group" aria-label="Gebaute Werkzeuge, waagerecht scrollbar">
+          <article class="pc">
+            <span class="no">01</span>
+            <h4>Planungstool</h4>
+            <p>Kapazitäten über Projekte und Personen planen, Zeiten dagegen buchen — aus der Serienentwicklung mitgebracht.</p>
+            <div class="tags"><span>Kapazität</span><span>Zeiten</span></div>
+          </article>
+          <article class="pc">
+            <span class="no">02</span>
+            <h4>Stempeluhr</h4>
+            <p>Zeiterfassung, die ohne Installation im Browser läuft. Export nach Excel und PDF.</p>
+            <div class="tags"><span>Zeit</span><span>Export</span></div>
+          </article>
+          <article class="pc">
+            <span class="no">03</span>
+            <h4>Kanzlei-Datenbank</h4>
+            <p>Akten, Rechnungen und XRechnung für die Abrechnung bei Gerichten — samt Leitweg-ID-Prüfung.</p>
+            <div class="tags"><span>XRechnung</span><span>FileMaker</span></div>
+          </article>
+          <article class="pc">
+            <span class="no">04</span>
+            <h4>CodeReviewer</h4>
+            <p>C-Varianten vergleichen, nachdem der Präprozessor aufgelöst ist — sieht, was der Compiler sieht.</p>
+            <div class="tags"><span>Review</span><span>Embedded</span></div>
+          </article>
+          <article class="pc">
+            <span class="no">05</span>
+            <h4>IdeaHub</h4>
+            <p>Gedanken als Karte ordnen, verbinden, umhängen. Eine Datei, kein Konto, keine Wolke.</p>
+            <div class="tags"><span>Mindmap</span><span>Eine Datei</span></div>
+          </article>
+          <article class="pc">
+            <span class="no">06</span>
+            <h4>NoteOS</h4>
+            <p>Notizen stehen im Regal statt in einer Liste — gesucht wird da, wo man sie hingestellt hat.</p>
+            <div class="tags"><span>Notizen</span><span>Räumlich</span></div>
+          </article>
+          <article class="pc">
+            <span class="no">07</span>
+            <h4>Familienplaner</h4>
+            <p>Termine, Aufgaben und Einkauf für vier Personen — mit einer Ansicht, die Kinder allein bedienen.</p>
+            <div class="tags"><span>Haushalt</span><span>Kindermodus</span></div>
+          </article>
+        </div>
+      </div>
+      <div class="arc-rail" aria-hidden="true"><span class="arc-thumb" id="arcThumb"></span></div>
+    </div>
+  </section>
+
+  <section id="kontakt">
+    <p class="eyebrow">Kontakt</p>
+    <h2>Erzählen Sie mir, was heute von Hand läuft.</h2>
+    <p class="sec-note">Zwei Sätze genügen: welcher Schritt jede Woche Zeit frisst und wie er heute erledigt wird. Ich antworte innerhalb von zwei Tagen — und sage auch, wenn ein Werkzeug von der Stange besser passt als etwas Gebautes.</p>
+
+    <div class="cta-row">
+      <div class="unlock">
+        <div class="slide" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+             aria-label="Zum Schreiben nach rechts ziehen">
+          <span class="slide-fill" aria-hidden="true"></span>
+          <span class="slide-label" aria-hidden="true"><span class="lt">Nachricht schreiben</span></span>
+          <span class="slide-knob" aria-hidden="true">
+            <svg class="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <svg class="ic-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 7"/></svg>
+          </span>
+        </div>
+        <div class="env" hidden>
+          <div class="env-in">
+            <form class="paper" data-endpoint="" novalidate>
+              <div class="field">
+                <label for="kMail">E-Mail</label>
+                <input type="email" id="kMail" name="email" required autocomplete="email" placeholder="name@betrieb.de">
+              </div>
+              <div class="field">
+                <label for="kText">Was heute von Hand läuft</label>
+                <textarea id="kText" name="text" required placeholder="Zwei Sätze genügen."></textarea>
+              </div>
+              <div class="form-foot">
+                <button class="send" type="submit">Absenden
+                  <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                <button class="fold" type="button">Zuklappen</button>
+              </div>
+              <p class="form-msg" role="status" aria-live="polite"></p>
+              <p class="form-note">Solange kein Dienst dahinter hängt, öffnet Absenden das E-Mail-Programm mit dem fertigen Text. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+      <span class="cta-side">
+        <span class="cta-hint">Nach rechts ziehen</span>
+        <a class="cta-mail" href="mailto:maik.unverricht@hotmail.de">maik.unverricht@hotmail.de</a>
+      </span>
+    </div>
+
+    <p class="contact-meta"><span>Antwort in zwei Tagen</span><span>Kein Vertrieb, kein Newsletter</span><span>Erstgespräch kostet nichts</span></p>
+  </section>
+
+  <footer>
+    <span>© 2026 Werkbank Unverricht · Maik Unverricht</span>
+    <span><a href="mailto:maik.unverricht@hotmail.de">maik.unverricht@hotmail.de</a></span>
+    <span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></span>
+  </footer>
+
+
+</div>
+
+<nav class="dock" id="dock" aria-label="Seitennavigation">
+  <div class="dock-wash" id="wash" aria-hidden="true"></div>
+  <div class="dock-blur" id="blur" aria-hidden="true"></div>
+  <svg class="dock-skin" id="skin" aria-hidden="true">
+    <defs>
+      <linearGradient id="plateFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1B2633" stop-opacity=".88"/>
+        <stop offset="1" stop-color="#0B1016" stop-opacity=".92"/>
+      </linearGradient>
+      <linearGradient id="plateRim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity=".26"/>
+        <stop offset=".45" stop-color="#FFFFFF" stop-opacity=".07"/>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity=".03"/>
+      </linearGradient>
+    </defs>
+    <path class="dock-plate" id="plate" d=""/>
+  </svg>
+  <div class="dock-row" id="row">
+    <button class="dock-btn is-active" type="button" data-sec="start" data-label="Start" data-acc="#F2B33D" data-piece="Zettel" aria-label="Start">
+      <svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/></svg></button>
+    <button class="dock-btn" type="button" data-sec="problem" data-label="Problem" data-acc="#EE8E6A" data-piece="Stunden" aria-label="Das Problem">
+      <svg viewBox="0 0 24 24"><path d="M12 4.5 20.5 19.5h-17z"/><path d="M12 10v4.2M12 17.2v.1"/></svg></button>
+    
+    <button class="dock-btn" type="button" data-sec="werkzeug" data-label="Werkzeug" data-acc="#63D9C4" data-piece="Rechnung" aria-label="Das erste Werkzeug">
+      <svg viewBox="0 0 24 24"><path d="M14.7 6.3a3.7 3.7 0 0 0 4.9 4.9l-8 8a2.3 2.3 0 0 1-3.3-3.3z"/><path d="M14.7 6.3 17 4"/></svg></button>
+    <button class="dock-btn" type="button" data-sec="stichtag" data-label="Stichtag" data-acc="#E8646E" data-piece="Frist" aria-label="Was sich ändert">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.2"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></svg></button>
+    <button class="dock-btn" type="button" data-sec="kasten" data-label="Kasten" data-acc="#C7CE6E" data-piece="E-Rechnung" aria-label="Der Werkzeugkasten">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="11" rx="2"/><path d="M8.5 8.5V6.2a1.7 1.7 0 0 1 1.7-1.7h3.6a1.7 1.7 0 0 1 1.7 1.7v2.3M3.5 13h17"/></svg></button>
+    <button class="dock-btn" type="button" data-sec="wer" data-label="Person" data-acc="#8FB8E8" data-piece="Werkstatt" aria-label="Wer das baut">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg></button>
+    <button class="dock-btn" type="button" data-sec="kontakt" data-label="Kontakt" data-acc="#F2B33D" data-piece="Bezahlt" aria-label="Kontakt">
+      <svg viewBox="0 0 24 24"><rect x="3.2" y="5.4" width="17.6" height="13.2" rx="2.2"/><path d="m3.8 7 8.2 6 8.2-6"/></svg></button>
+  </div>
+  <div class="dock-name" id="dockName">Start</div>
+  <div class="dock-bead" id="bead" role="slider" tabindex="0" aria-label="Aktiver Abschnitt, mit den Pfeiltasten wechseln"
+       aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="Start"></div>
+  <p class="dock-hint" id="hint">Tippen – oder die Kugel ziehen</p>
+</nav>
+
+<!--I18N-->
+<script id="i18n" type="application/json">{"text":{"Prozesse <em>sichtbar</em> machen.":"Processes made <em>visible</em>.","Wo bleibt die Zeit, welcher Auftrag hat sich gelohnt, welche Rechnung ist noch offen? Kleine Betriebe brauchen dafür kein großes System — sondern ein Werkzeug, das genau den eigenen Ablauf abbildet. Im Browser, ohne Installation.":"Where does the time go, which job actually paid off, which invoice is still open? Small businesses do not need a big system for that — they need a tool that mirrors their own workflow. In the browser, nothing to install.","Das Problem":"The problem","Das erste Werkzeug":"The first tool","Was dazukommt":"What is coming","Was daraus wird":"Where this goes","Wer das baut":"Who builds this","Was nicht festgehalten wird, wird nicht bezahlt.":"What is not recorded does not get paid.","Zeit, Rechnung, E-Rechnung — mehr nicht.":"Time, invoice, e-invoice — nothing else.","Die E-Rechnung wird Pflicht — in Stufen.":"E-invoicing becomes mandatory — in stages.","Ein Werkzeugkasten, kein Bauchladen":"A toolbox, not a jumble","Bei Dienstleistern entsteht Arbeit im Vorbeigehen: ein Anruf, eine Auskunft, ein kurzer Blick in die Unterlagen. Abrechenbar ist sie trotzdem — vorausgesetzt, sie steht irgendwo.":"For service businesses, work happens in passing: a phone call, a quick answer, a glance at the file. It is billable all the same — provided it is written down somewhere.","Bewusst klein gehalten. Ein Werkzeug, das eine Sache vollständig erledigt, ist mehr wert als eine Plattform, die zehn Dinge halb kann.":"Deliberately small. A tool that finishes one job completely is worth more than a platform that half-does ten.","Drei Momente, ein Ablauf: während der Arbeit, am Ende der Woche, Minuten später. Was im ersten steht, trägt die beiden anderen.":"Three moments, one sequence: during the work, at the end of the week, minutes later. What the first one holds carries the other two.","Dazu gehört, was nach dem Versand kommt:":"And what comes after it has been sent:","Empfangen müssen schon heute alle. Versenden müssen ab 2027 die Größeren, ab 2028 praktisch alle. Für kleine Betriebe heißt das: Zeit bis 2028 — aber wer bis dahin Rechnungen in Word schreibt, stellt dann alles auf einmal um.":"Everyone already has to be able to receive them. Larger firms must send them from 2027, practically everyone from 2028. For small businesses that means time until 2028 — but anyone still writing invoices in Word by then has to change everything at once.","Ich habe XRechnung bereits gebaut — für eine Kanzlei, die damit bei Gerichten abrechnet, inklusive Leitweg-ID-Prüfung und Validierung. Das ist kein Punkt auf einer Wunschliste, das läuft.":"I have already built XRechnung — for a law firm that bills German courts with it, routing-ID check and validation included. That is not a wish-list item, it runs.","Jedes Werkzeug funktioniert für sich. Wer nur Zeiten erfassen will, bekommt nicht ungefragt eine Auftragsverwaltung dazu. Wer mehr braucht, findet dieselben Daten wieder — einmal erfasst, überall verwendbar.":"Every tool works on its own. If you only want to track hours, you are not handed order management as well. If you need more, the same data is already there — entered once, usable everywhere.","Offene Posten sehen":"See what is unpaid","Sauber übergeben":"Hand over cleanly","Die Daten bleiben im Betrieb":"The data stays with the business","Wer hat bezahlt, wer nicht, seit wann. Die Frage, die über die Liquidität entscheidet.":"Who has paid, who has not, and since when. The question that decides cash flow.","Export für den Steuerberater, unveränderbare Buchungen, alles nachvollziehbar — die Anforderungen der GoBD sind mitgedacht.":"Export for your accountant, immutable entries, a full audit trail — German GoBD requirements are built in.","Vollständiger Export jederzeit, ohne Nachfrage. Bleiben soll man, weil es gut ist — nicht, weil man nicht wegkommt.":"Full export at any time, no questions asked. People should stay because it is good — not because they cannot leave.","Zeit &amp; Rechnung":"Time &amp; invoice","Angebote &amp; Aufträge":"Quotes &amp; orders","Kapazitätsplanung":"Capacity planning","<i></i>In Arbeit":"<i></i>In progress","<i></i>Als Nächstes":"<i></i>Up next","<i></i>Geplant":"<i></i>Planned","Der Anfang. Stunden erfassen, Rechnung erzeugen, E-Rechnung verschicken.":"The beginning. Track the hours, create the invoice, send the e-invoice.","Vom Kostenvoranschlag zum Auftrag zur Rechnung — dieselben Positionen, einmal erfasst.":"From quote to order to invoice — the same line items, entered once.","Wie viel ist nächsten Monat schon vergeben, wie viel ist noch frei. Aus der Serienentwicklung mitgebracht.":"How much of next month is already committed, how much is free. Brought over from series development.","Tippen – oder die Kugel ziehen":"Tap — or drag the bead","Nach rechts ziehen":"Slide to the right","© 2026 Werkbank Unverricht · Maik Unverricht":"© 2026 Werkbank Unverricht · Maik Unverricht","<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Datenschutz</a>":"<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Privacy</a> <span style=\"opacity:.6\">(German)</span>","Seit über 14 Jahren entwickle ich Software, die im Fahrzeug funktionieren muss — <strong>Abgasnachbehandlung und Diagnose</strong>, Bereiche, in denen Fehler teuer und Fristen gesetzlich sind. Zuletzt als Product Owner. Daraus wird jetzt etwas für Leute, die dasselbe Problem haben, aber keine Zeit, es selbst zu lösen. <strong>Eine Person, kein Investor</strong> — was hier gebaut wird, muss funktionieren, nicht wachsen.":"For over 14 years I have built software that has to work inside a vehicle — <strong>exhaust aftertreatment and diagnostics</strong>, fields where mistakes are expensive and deadlines are set by law. Most recently as a product owner. Now it becomes something for people with the same problem and no time to solve it themselves. <strong>One person, no investors</strong> — so what gets built here has to work, not scale.","Wofür ich stehe":"What I stand for","Woher das kommt":"Where this comes from","<b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld":"<b>Visible</b>A job is a thing you can see — not a status field","<b>Anfassbar</b>Ziehen und schieben statt Eingabemaske":"<b>Hands-on</b>Drag and move instead of filling in a form","<b>Sofort</b>Jede Änderung zeigt gleich ihre Folge":"<b>Immediate</b>Every change shows its effect right away","<b>Klartext</b>„offen“ und „bezahlt“ — nicht „Status 3“":"<b>Plain words</b>“open” and “paid” — not “status 3”","<b>14+ Jahre</b>Embedded-Software, die im Fahrzeug laufen muss":"<b>14+ years</b>Embedded software that has to run inside a vehicle","<b>Fachgebiet</b>Abgasnachbehandlung und Diagnose, Serienentwicklung":"<b>Field</b>Exhaust aftertreatment and diagnostics, series development","<b>Zuletzt</b>Product Owner — Anforderungen, Termine, Abnahme":"<b>Most recently</b>Product owner — requirements, deadlines, sign-off","<b>Ausbildung</b>M.Eng. Electronic Systems Engineering":"<b>Education</b>M.Eng. Electronic Systems Engineering","Was bisher entstanden ist — Werkzeuge, die gebaut wurden, weil sie in der eigenen Arbeit gefehlt haben.":"What has come out of it so far — tools built because they were missing from my own work.","Planungstool":"Planning tool","Kapazitäten über Projekte und Personen planen, Zeiten dagegen buchen — aus der Serienentwicklung mitgebracht.":"Plan capacity across projects and people, book hours against it — brought over from series development.","Stempeluhr":"Time clock","Zeiterfassung, die ohne Installation im Browser läuft. Export nach Excel und PDF.":"Time tracking that runs in the browser, nothing to install. Export to Excel and PDF.","Kanzlei-Datenbank":"Law-firm database","Akten, Rechnungen und XRechnung für die Abrechnung bei Gerichten — samt Leitweg-ID-Prüfung.":"Case files, invoices and XRechnung for billing German courts — routing-ID check included.","C-Varianten vergleichen, nachdem der Präprozessor aufgelöst ist — sieht, was der Compiler sieht.":"Compare C variants once the preprocessor is resolved — sees what the compiler sees.","Gedanken als Karte ordnen, verbinden, umhängen. Eine Datei, kein Konto, keine Wolke.":"Arrange thoughts as a map, connect them, move them. One file, no account, no cloud.","Notizen stehen im Regal statt in einer Liste — gesucht wird da, wo man sie hingestellt hat.":"Notes stand on a shelf instead of in a list — you look where you put them.","Termine, Aufgaben und Einkauf für vier Personen — mit einer Ansicht, die Kinder allein bedienen.":"Dates, chores and shopping for a household of four — with a view children can use on their own.","Kapazität":"Capacity","Zeiten":"Hours","Zeit":"Time","Export":"Export","Review":"Review","Embedded":"Embedded","Mindmap":"Mind map","Eine Datei":"One file","Notizen":"Notes","Räumlich":"Spatial","Haushalt":"Household","Kindermodus":"Child mode","Vorheriges Werkzeug":"Previous tool","Nächstes Werkzeug":"Next tool","Vier Stationen eines Umlaufs: was ich getan habe, ob das Geld kam, was ich zusagen kann, was ich zugesagt habe — und von dort wieder in die Zeiterfassung.":"Four stations of one loop: what I did, whether the money arrived, what I can commit to, what I have committed to — and from there back into time tracking.","Darunter liegt, was alle vier brauchen: <strong>Kunden und Stammdaten</strong>. Kein eigenes Werkzeug, sondern der Boden des Koffers — einmal gepflegt, überall dieselbe Adresse, dieselbe Leitweg-ID, derselbe Stundensatz.":"Underneath sits what all four need: <strong>customers and master data</strong>. Not a tool of its own but the floor of the case — maintained once, the same address, the same routing ID, the same hourly rate everywhere.","Offene Posten":"Unpaid invoices","Angebote":"Quotes","Nachricht schreiben":"Write a message","Erzählen Sie mir, was heute von Hand läuft.":"Tell me what still runs by hand.","Zwei Sätze genügen: welcher Schritt jede Woche Zeit frisst und wie er heute erledigt wird. Ich antworte innerhalb von zwei Tagen — und sage auch, wenn ein Werkzeug von der Stange besser passt als etwas Gebautes.":"Two sentences will do: which step eats time every week, and how it gets done today. I reply within two days — and I will say so if something off the shelf suits you better than something built.","Antwort in zwei Tagen":"Reply within two days","Kein Vertrieb, kein Newsletter":"No sales calls, no newsletter","Erstgespräch kostet nichts":"First conversation is free","Die Blöcke stehen im Kalender. Was dazwischen liegt, nirgends.":"The blocks are in the calendar. What happens between them is nowhere.","Beispielrechnung mit runden Zahlen — keine Statistik.":"An example with round numbers — not a statistic.","Projekt A":"Project A","Projekt B":"Project B","Vor Ort":"On site","<em>Zettel</em>Meier angerufen — 15 min?":"<em>Note</em>Called Meier — 15 min?","<em>Kalender</em>Do 14:00 vor Ort · Fahrt?":"<em>Calendar</em>Thu 2 pm on site · travel?","<em>Chat</em>„kurz reingeschaut, 10 min“":"<em>Chat</em>“had a quick look, 10 min”","<em>Notizbuch</em>3 × Auskunft, Dienstag":"<em>Notebook</em>3 × enquiries, Tuesday","vier Quellen, keine Summe":"four sources, no total","geleistet":"worked","abgerechnet":"billed","<u></u>nicht erfasst":"<u></u>never recorded","20 min am Tag &nbsp;·&nbsp; 220 Tage &nbsp;·&nbsp; 85 € die Stunde":"20 min a day &nbsp;·&nbsp; 220 days &nbsp;·&nbsp; €85 an hour","€ im Jahr":"€ a year"},"dock":{"Start":"Start","Problem":"Problem","Stichtag":"Deadline","Werkzeug":"Tool","Kasten":"Toolbox","Kontakt":"Contact","Zettel":"Note","Stunden":"Hours","Frist":"Deadline","Rechnung":"Invoice","E-Rechnung":"E-invoice","Bezahlt":"Paid","Person":"Person","Werkstatt":"Workshop"},"lang":"de"}</script>
+<!--/I18N-->
+<script>
+/* ================================================================
+   WERKBANK UNVERRICHT — Verhalten der Seite
+
+   Aufbau dieser Datei
+     1  KALIBRIERUNG   alle Stellschrauben an einer Stelle
+     2  WERKZEUG       Helfer, die alle Bausteine benutzen
+     3  BAUSTEINE      ein Abschnitt Code je Sache auf der Seite
+     4  START          was beim Laden angeworfen wird
+
+   Nichts wird abgespielt: fast alles hängt direkt an der
+   Scrollposition. Wer zurückscrollt, sieht es rückwärts.
+   ================================================================ */
+(function(){
+'use strict';
+
+/* ================================================================
+   1 · KALIBRIERUNG
+   Hier und nur hier stehen die Zahlen, an denen man dreht.
+   Zum Ausprobieren im Browser: WB.ring.tiefe = .4; WB.neu();
+   Was das Aussehen betrifft (Farben, Maße, Abstände), steht im
+   Stilblock ganz oben in der Seite unter „KALIBRIERUNG · AUSSEHEN".
+   ================================================================ */
+var WB = {
+
+  /* -- Meniskus-Dock: die Leiste schmilzt um die ziehbare Kugel -- */
+  dock: {
+    schmalAb:      620,   /* ab welcher Bildbreite die kleinen Maße gelten */
+    randLuft:       24,   /* die Leiste bleibt so viel schmaler als das Bild */
+    feldBreit:      52,   /* Breite eines Knopffelds, breites Bild */
+    feldSchmal:     44,   /*                          schmales Bild */
+    feldMinimum:    36,   /* enger wird es nie — lieber wird der Rand kleiner */
+    randBreit:      52,   /* Luft links und rechts in der Leiste */
+    randSchmal:     30,
+    randMinimum:    20,
+    eckradius:      22,   /* Rundung der Leiste, breites Bild */
+    eckradiusSchmal:18,
+    hoehe:          62,   /* Höhe der Leiste */
+    hoeheSchmal:    54,
+    kugel:          25,   /* Halbmesser der Kugel */
+    kugelSchmal:    20,
+    kugelTiefe:     12,   /* wie tief die Kugel in der Leiste sitzt */
+    kugelTiefeSchmal:10,
+    kugelLuft:       7,   /* Spalt zwischen Kugel und Leistenrand */
+    kugelLuftSchmal: 6,
+    reichweite:     78,   /* wie weit die Schmelze um die Kugel greift */
+    reichweiteSchmal:58,
+    federHaerte:   210,   /* Feder der Kugel: härter = schneller am Ziel */
+    federDaempfung: 28,   /*                  höher  = weniger Nachschwingen */
+    federRuheWeg:  0.15,  /* darunter gilt die Kugel als angekommen */
+    federRuheTempo:0.60,
+    neigungBei:    900,   /* Tempo, ab dem die Schultern voll geneigt sind */
+    neigungHub:    0.95,  /* wie hoch sich die Leiste anhebt */
+    neigungZug:    0.22,  /* zusätzliche Anhebung bei Tempo */
+    neigungSeite:  0.38,  /* wie stark sich die Schmelze nach hinten zieht */
+    markierMitte:  0.42,  /* auf welcher Bildhöhe der aktive Abschnitt bestimmt wird */
+    sperreLeer:    280,   /* Sperre der Kugel, falls gar nicht gescrollt wird (ms) */
+    sperreScroll:  220,   /* Sperre endet, wenn das Scrollen so lange steht */
+    sperreNotaus: 12000
+  },
+
+  /* -- Der rote Faden: das Werkstück wandert am linken Rand mit -- */
+  faden: {
+    von:     14,   /* Höhe am Seitenanfang, in vh */
+    spanne:  72,   /* wie weit es bis zum Seitenende läuft */
+    drehung:180    /* wie weit es sich dabei dreht, in Grad */
+  },
+
+  /* -- Zeitskala: die drei Szenen von Problem, Werkzeug, Stichtag -- */
+  zeitskala: {
+    szeneEin:     0.07,  /* Anteil der Szene, über den sie aufblendet */
+    szeneAus:     0.93,  /* ab hier blendet sie wieder ab */
+    inhaltVon:    0.04,  /* Fenster, in dem der Inhalt der Szene entsteht */
+    inhaltBis:    0.62,
+    szeneSchub:   30,    /* wie weit die Szene von unten nachrückt, in px */
+    achseTempo:   760,   /* wie schnell die Zeitachse im Hintergrund zieht */
+    achseFein:    380,
+    farbeHaltVon: 0.34,  /* jede Farbe steht eine Weile für sich, */
+    farbeHaltBis: 0.68,  /* gewechselt wird in der Mitte */
+    balkenSchritt:0.10, balkenDauer:0.34,
+    zeileSchritt: 0.09,  zeileDauer: 0.30, zeileWeg: 9,
+    hakenStart:   0.06,  hakenSchritt:0.15, hakenDauer:0.20,
+    stufeSchritt: 0.10,  stufeDauer: 0.34,  stufeWeg: 12,
+    bildDauer:    0.16,  bildWeg: 11,      /* Auftauchen/Verschwinden der Bilder */
+    riegelStart:  0.10,  riegelSchritt:0.14, riegelDauer:0.42,
+    zahlVon:      0.54,  zahlBis: 0.92,    /* die mitzählende Summe */
+    summeVon:     0.55,  summeBis:0.85, summeWeg:10,
+    notizVon:     0.62,  notizBis:0.88,
+    xmlVon:       0.66,  xmlBis:  0.90, xmlWeg: 9,
+    stempelVon:   0.88,  stempelBis:1.00,
+    nachmessen:   400    /* nach so vielen ms noch einmal messen (ms) */
+  },
+
+  /* -- Der gläserne Koffer im Ring -- */
+  ring: {
+    mitteHoch:   0.44,  /* Höhe des Ringmittelpunkts in der Bühne */
+    breite:      0.352, /* Halbmesser quer, Anteil der Bühnenbreite */
+    tiefe:       0.295, /* Halbmesser hoch, Anteil der Bühnenhöhe */
+    kleinstmass: 0.50,  /* Größe eines Klötzchens ganz hinten */
+    blassHinten: 0.26,  /* Deckkraft ganz hinten */
+    unschaerfeAb:0.52,  /* ab dieser Tiefe wird unscharf */
+    unschaerfe:  3.4,   /* wie stark, in px */
+    schriftWeg:  9,     /* wie weit die Beschreibung nachrückt */
+    fachFuellung:0.30,  /* wie hell das Fach im Koffer aufleuchtet */
+    fachRand:    0.72,
+    fachSchein:  0.55,
+    schleier:    0.20,  /* Stärke des Farbfelds hinter dem Koffer */
+    /* Reihenfolge auf dem Ring; die Farbe gehört zum Klötzchen */
+    farben: ['242,179,61', '238,142,106', '111,182,232', '99,217,196'],
+    faecher: [0, 1, 2, 3]   /* welches Fach im Koffer zu welchem Klötzchen gehört */
+  },
+
+  /* -- Der Bogen mit den gebauten Werkzeugen -- */
+  bogen: {
+    neigung:    2.3,  /* Grad Kippung je Karte Abstand zur Mitte */
+    senke:      9,    /* px Absacken je Abstand zum Quadrat */
+    schrumpf:   0.035,/* Verkleinerung je Abstand */
+    blass:      0.17, /* Deckkraftverlust je Abstand */
+    maxAbstand: 3,    /* weiter draußen ändert sich nichts mehr */
+    zugSchwelle:3,    /* ab so vielen px gilt es als Ziehen, nicht als Klick */
+    randLuft:   4     /* Toleranz für „ganz links" / „ganz rechts" */
+  },
+
+  /* -- Zum Schreiben ziehen -- */
+  schieber: {
+    ausloesen:    0.80, /* so weit muss gezogen werden */
+    schrittTaste: 0.20, /* wie weit eine Pfeiltaste schiebt */
+    schriftWeg:   0.55, /* ab wann die Beschriftung verschwunden ist */
+    knopfLuft:    8,    /* Rand um den Knopf in der Schiene */
+    briefWarten:  700,  /* bis der Brief nachrückt, falls er unten liegt (ms) */
+    fokusWarten: 1250,  /* bis der Mauszeiger im ersten Feld steht */
+    zuklappen:    660,  /* bis der zugeklappte Brief ausgeblendet wird */
+    randUnten:    90    /* so viel Luft soll unter dem Brief bleiben */
+  },
+
+  /* -- Kontakt: steht auch im Text der Seite, hier für das Formular -- */
+  kontakt: {
+    adresse: 'maik.unverricht@hotmail.de',
+    betreff: 'Werkbank Unverricht — Anfrage'
+    /* Ein Dienst hinter dem Formular wird am Formular selbst
+       eingetragen: <form data-endpoint="https://…"> */
+  },
+
+  /* -- Intro: aus dem W wird ein U -- */
+  intro: {
+    anflug:   0.55,  /* Sekunden: die Kugel fällt auf die Mitte des W */
+    schmelzen:0.68,  /*            der Mittelstamm sackt weg */
+    fliessen: 0.66,  /*            zwei Schalen werden eine */
+    name:     0.44,  /*            der Schriftzug kommt dazu */
+    halten:   0.34,  /*            stehen lassen, bevor es weiterfliegt */
+    flugDauer: 850,  /* ms, bis das Logo oben links liegt */
+    zeigeNach: 730,  /* ms, bis Logo und Schleier eingeblendet werden */
+    endeNach:  900,  /* ms, bis das Intro aus dem Weg ist */
+    ausblenden:440,  /* ms, falls übersprungen wird */
+    /* Maße des Buchstabens im Zeichenraster des Logos */
+    linksX: 26, mitteX: 60, rechtsX: 94,
+    obenY: 16, bogenY: 62, kruemmung: 22.667, tiefe: 34,
+    kugel: 18.5, ruecken: -224.4
+  },
+
+  /* -- Einblenden beim Scrollen -- */
+  einblenden: {
+    abBildhoehe: 0.92,  /* was weiter unten liegt, wird eingeblendet */
+    versatz:     60,    /* ms Versatz zwischen Nachbarn */
+    rootMargin:  '0px 0px -8% 0px',
+    schwelle:    0.08
+  },
+
+  /* -- Der Schriftzug im Kopf folgt dem Zeiger -- */
+  kopf: {
+    ruhe:         1800, /* ms: so lange nach dem Laden passiert nichts */
+    breiteVon:      96, breiteSpanne: 28,
+    gewichtVon:    700, gewichtSpanne:100
+  },
+
+  /* -- Der Schleier unter Logo und Schaltern -- */
+  schleier: { volleStaerke: 80 }   /* nach so vielen px Scrollen voll da */
+};
+
+
+/* ================================================================
+   2 · WERKZEUG
+   ================================================================ */
+var root   = document.documentElement;
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var fine   = matchMedia('(pointer: fine)').matches;
+
+function $(sel, el){ return (el||document).querySelector(sel); }
+function $$(sel, el){ return [].slice.call((el||document).querySelectorAll(sel)); }
+function byId(id){ return document.getElementById(id); }
+
+function cl(v){ return v<0 ? 0 : (v>1 ? 1 : v); }
+function ramp(v,a,b){ return cl((v-a)/(b-a)); }
+function soft(t){ return t*t*(3-2*t); }                  /* weich an beiden Enden */
+function outCubic(t){ return 1-Math.pow(1-t,3); }        /* schnell los, sanft aus */
+function inOut(t){ return t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
+function istEnglisch(){ return root.lang==='en'; }
+
+/* Wie weit ist ein festgepinnter Abschnitt durchgescrollt: 0 … 1 */
+function fortschritt(el){
+  var r=el.getBoundingClientRect();
+  return cl(-r.top/((el.offsetHeight-innerHeight)||1));
+}
+
+/* Ein einziger Scroll-Bus. Alles, was am Scrollen hängt, meldet sich
+   hier an und wird einmal je Bild gerechnet — nicht je Zuhörer. */
+var scrollJobs=[], scrollWartet=false;
+function beimScrollen(fn){ scrollJobs.push(fn); }
+addEventListener('scroll', function(){
+  if(scrollWartet) return;
+  scrollWartet=true;
+  requestAnimationFrame(function(){
+    scrollWartet=false;
+    for(var i=0;i<scrollJobs.length;i++){ scrollJobs[i](); }
+  });
+}, {passive:true});
+
+/* Nachmessen: sofort, beim Laden, wenn die Schriften da sind, und
+   einmal verzögert — danach stimmen alle Höhen. */
+function wennGesetzt(fn){
+  fn();
+  addEventListener('load', fn);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fn); }
+  setTimeout(fn, WB.zeitskala.nachmessen);
+}
+
+var resizeJobs=[], resizeTimer=null;
+function beimUmbauen(fn, sofort){ resizeJobs.push({fn:fn, sofort:sofort!==false}); }
+addEventListener('resize', function(){
+  resizeJobs.forEach(function(j){ if(j.sofort) j.fn(); });
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    resizeJobs.forEach(function(j){ if(!j.sofort) j.fn(); });
+  }, 120);
+});
+
+/* Bausteine dürfen sich hier melden, damit WB.neu() alles neu rechnet */
+var neuRechnen=[];
+WB.neu=function(){ neuRechnen.forEach(function(fn){ fn(); }); };
+window.WB=WB;
+
+
+/* ================================================================
+   3 · BAUSTEINE
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   Meniskus-Dock
+   Die Leiste ist ein gerechneter Pfad, der um die Kugel herum
+   schmilzt. Die Kugel hängt an einer Feder; ihr Tempo neigt die
+   Schultern der Schmelze nach hinten.
+   ---------------------------------------------------------------- */
+function Dock(){
+  var K=WB.dock;
+  var dock=byId('dock'), row=byId('row'), skin=byId('skin'), plate=byId('plate'),
+      blur=byId('blur'), wash=byId('wash'), bead=byId('bead'),
+      nameEl=byId('dockName'), hint=byId('hint');
+  if(!dock||!row) return;
+  var btns=$$('.dock-btn', row);
+
+  var G={}, centers=[], active=0, x=0, vx=0, ziel=0, zieht=false, raf=null, last=0;
+  var kannSchneiden = window.CSS && CSS.supports && CSS.supports('clip-path','path("M0 0Z")');
+  if(!kannSchneiden){ blur.style.display='none'; }
+
+  function masse(){
+    var schmal = innerWidth < K.schmalAb;
+    var platz  = innerWidth - K.randLuft;
+    G.item = schmal?K.feldSchmal:K.feldBreit;
+    G.pad  = schmal?K.randSchmal:K.randBreit;
+    G.R    = schmal?K.eckradiusSchmal:K.eckradius;
+    /* Passen die Felder nicht nebeneinander, schrumpfen erst der Rand,
+       dann die Felder — die Leiste wird nie breiter als das Bild. */
+    if(btns.length*G.item + 2*G.pad > platz){
+      G.pad  = Math.max(K.randMinimum, schmal?24:40);
+      G.item = Math.max(K.feldMinimum, Math.floor((platz - 2*G.pad)/btns.length));
+    }
+    G.rb    = schmal?K.kugelSchmal:K.kugel;
+    G.h     = schmal?K.kugelTiefeSchmal:K.kugelTiefe;
+    G.rs    = G.rb + (schmal?K.kugelLuftSchmal:K.kugelLuft);
+    G.xi    = Math.sqrt(G.rs*G.rs - G.h*G.h);
+    G.H     = schmal?K.hoeheSchmal:K.hoehe;
+    G.top   = G.rb + G.h + 9;
+    G.reach = schmal?K.reichweiteSchmal:K.reichweite;
+    G.W     = btns.length*G.item + 2*G.pad;
+    G.Ht    = G.H + G.top;
+  }
+
+  function aufbauen(){
+    masse();
+    dock.style.width = G.W+'px'; dock.style.height = G.Ht+'px';
+    skin.setAttribute('viewBox','0 0 '+G.W+' '+G.Ht);
+    skin.setAttribute('width',G.W); skin.setAttribute('height',G.Ht);
+    row.style.top=G.top+'px'; row.style.left=G.pad+'px';
+    row.style.height=G.H+'px'; row.style.width=(btns.length*G.item)+'px';
+    btns.forEach(function(b,i){ b.style.width=G.item+'px'; centers[i]=G.pad+G.item*i+G.item/2; });
+    bead.style.width = bead.style.height = (G.rb*2)+'px';
+    nameEl.style.top = (G.top + G.H - 17)+'px';
+    x = ziel = centers[active]; vx = 0;
+    zeichnen();
+  }
+
+  /* Der Pfad der Leiste: links flach, dann hoch zur Kugel, unter ihr
+     herum, rechts wieder flach — und drumherum das abgerundete Feld. */
+  function pfad(cx, tempo){
+    var t=G.top;
+    var q=Math.max(-1,Math.min(1,tempo/K.neigungBei)), mag=Math.abs(q);
+    var hub=G.rb*K.neigungHub*(1+K.neigungZug*mag);
+    var rL=G.reach*(1+.06*mag+K.neigungSeite*q), rR=G.reach*(1+.06*mag-K.neigungSeite*q);
+    var xl=cx-G.xi, xr=cx+G.xi;
+    var x0=Math.min(Math.max(G.R,cx-rL), xl-2);
+    var x1=Math.max(Math.min(G.W-G.R,cx+rR), xr+2);
+    var weich=function(lauf){ return Math.max(.12, Math.min(1, lauf/(G.reach*.55))); };
+    var hL=hub*weich(xl-x0), hR=hub*weich(x1-xr);
+    var offL=hL*G.h/G.xi, offR=hR*G.h/G.xi;
+    return 'M '+G.R+' '+t+
+      ' L '+x0+' '+t+
+      ' C '+(x0+.55*(xl-x0))+' '+t+' '+(xl-offL)+' '+(t-hL)+' '+xl+' '+t+
+      ' A '+G.rs+' '+G.rs+' 0 0 0 '+xr+' '+t+
+      ' C '+(xr+offR)+' '+(t-hR)+' '+(x1-.55*(x1-xr))+' '+t+' '+x1+' '+t+
+      ' L '+(G.W-G.R)+' '+t+
+      ' A '+G.R+' '+G.R+' 0 0 1 '+G.W+' '+(t+G.R)+
+      ' L '+G.W+' '+(t+G.H-G.R)+
+      ' A '+G.R+' '+G.R+' 0 0 1 '+(G.W-G.R)+' '+(t+G.H)+
+      ' L '+G.R+' '+(t+G.H)+
+      ' A '+G.R+' '+G.R+' 0 0 1 0 '+(t+G.H-G.R)+
+      ' L 0 '+(t+G.R)+
+      ' A '+G.R+' '+G.R+' 0 0 1 '+G.R+' '+t+' Z';
+  }
+
+  function zeichnen(){
+    var p = pfad(x, vx);
+    plate.setAttribute('d', p);
+    if(kannSchneiden){ blur.style.clipPath = 'path("'+p+'")'; }
+    bead.style.left = x+'px';
+    bead.style.top = (G.top-G.h)+'px';
+    bead.style.transform = 'translate(-50%,-50%)';
+    nameEl.style.left = x+'px';
+    wash.style.left = x+'px';
+    wash.style.top = (G.top+G.H*.28)+'px';
+  }
+
+  function schritt(ts){
+    var dt=Math.min(.032,(ts-last)/1000||.016); last=ts;
+    vx += (-K.federHaerte*(x-ziel) - K.federDaempfung*vx)*dt;
+    x += vx*dt;
+    zeichnen();
+    if(zieht || Math.abs(x-ziel)>K.federRuheWeg || Math.abs(vx)>K.federRuheTempo){
+      raf=requestAnimationFrame(schritt);
+    } else { x=ziel; vx=0; zeichnen(); raf=null; }
+  }
+  function feder(){
+    if(reduce){ x=ziel; vx=0; zeichnen(); return; }
+    if(raf===null){ last=performance.now(); raf=requestAnimationFrame(schritt); }
+  }
+  function naechste(px){
+    var best=0, bd=Infinity;
+    centers.forEach(function(c,i){ var d=Math.abs(c-px); if(d<bd){ bd=d; best=i; } });
+    return best;
+  }
+
+  var piece=byId('piece'), pieceLabel=byId('pieceLabel');
+  function setzen(i, hinfahren){
+    if(i<0||i>=btns.length) return;
+    var anders = i!==active || !bead.firstChild;
+    active=i;
+    var b=btns[i];
+    btns.forEach(function(el,j){ el.classList.toggle('is-active', j===i); });
+    root.style.setProperty('--acc', b.dataset.acc);
+    nameEl.textContent=b.dataset.label;
+    bead.setAttribute('aria-valuenow', i+1);
+    bead.setAttribute('aria-valuetext', b.dataset.label);
+    if(pieceLabel){ pieceLabel.textContent = b.dataset.piece; }
+    if(anders){
+      bead.innerHTML = b.querySelector('svg').outerHTML;
+      welle();
+    }
+    if(hinfahren){
+      var sec=byId(b.dataset.sec);
+      if(sec){ sec.scrollIntoView({behavior: reduce?'auto':'smooth', block:'start'}); }
+    }
+  }
+
+  var getippt=false;
+  function hinweisWeg(){ if(!getippt){ getippt=true; hint.style.opacity=0; } }
+
+  /* Solange die Seite selbst zum Abschnitt fährt, darf der Beobachter
+     die Kugel nicht anfassen — sonst springt sie erst zurück und jagt
+     dann hinterher. Die Sperre fällt, sobald das Scrollen zur Ruhe kommt. */
+  var gesperrt=false, leerlauf=null, notaus=null;
+  function frei(){ gesperrt=false; clearTimeout(leerlauf); clearTimeout(notaus); }
+  function sperren(){
+    gesperrt=true;
+    clearTimeout(leerlauf); leerlauf=setTimeout(frei, K.sperreLeer);
+    clearTimeout(notaus);   notaus  =setTimeout(frei, K.sperreNotaus);
+  }
+  addEventListener('scroll', function(){
+    if(!gesperrt) return;
+    clearTimeout(leerlauf);
+    leerlauf=setTimeout(frei, K.sperreScroll);
+  }, {passive:true});
+
+  btns.forEach(function(b,i){
+    b.addEventListener('click', function(){
+      hinweisWeg(); sperren(); ziel=centers[i]; setzen(i,true); feder();
+    });
+  });
+  bead.addEventListener('pointerdown', function(e){
+    zieht=true; hinweisWeg(); e.preventDefault();
+    try{ bead.setPointerCapture(e.pointerId); }catch(err){}
+    feder();
+  });
+  bead.addEventListener('pointermove', function(e){
+    if(!zieht) return;
+    var r=dock.getBoundingClientRect();
+    var px=Math.max(centers[0], Math.min(centers[centers.length-1], e.clientX-r.left));
+    ziel=px;
+    var n=naechste(px);
+    if(n!==active){ setzen(n,false); }
+  });
+  function loslassen(){
+    if(!zieht) return;
+    zieht=false;
+    /* Entscheidend ist, wo der Finger war — nicht, wo die Kugel
+       der Feder hinterherhinkt. */
+    var n=naechste(ziel);
+    sperren();
+    ziel=centers[n]; x=centers[n]; vx=0; zeichnen();
+    setzen(n,true); feder();
+  }
+  bead.addEventListener('pointerup', loslassen);
+  bead.addEventListener('pointercancel', loslassen);
+  bead.addEventListener('keydown', function(e){
+    var n=active;
+    if(e.key==='ArrowRight'){ n=Math.min(btns.length-1, active+1); }
+    else if(e.key==='ArrowLeft'){ n=Math.max(0, active-1); }
+    else return;
+    e.preventDefault(); hinweisWeg(); sperren(); ziel=centers[n]; setzen(n,true); feder();
+  });
+
+  /* ---- welcher Abschnitt ist dran, und wo steht das Werkstück ---- */
+  var secs=$$('section[id]');
+  var folge=btns.map(function(b){ return b.dataset.sec; });
+  function markieren(){
+    if(!zieht && !gesperrt){
+      var bestId=secs[0].id, bestTop=-Infinity, mitte=innerHeight*K.markierMitte;
+      secs.forEach(function(s){
+        var t=s.getBoundingClientRect().top;
+        if(t<=mitte && t>bestTop){ bestTop=t; bestId=s.id; }
+      });
+      var i=folge.indexOf(bestId);
+      if(i>-1 && i!==active){ setzen(i,false); ziel=centers[i]; feder(); }
+    }
+    if(piece){
+      var F=WB.faden;
+      var p=cl(root.scrollTop/((root.scrollHeight-innerHeight)||1));
+      var y=F.von+p*F.spanne;
+      piece.style.top=y+'vh';
+      pieceLabel.style.top=y+'vh';
+      piece.style.transform='translateY(-50%) rotate('+(45+p*F.drehung).toFixed(1)+'deg)';
+    }
+  }
+
+  /* ---- Farbwelle, wenn die Station wechselt ---- */
+  var wipeEl=document.createElement('div');
+  wipeEl.className='wipe'; wipeEl.setAttribute('aria-hidden','true');
+  document.body.appendChild(wipeEl);
+  function welle(){
+    if(reduce) return;
+    var r=bead.getBoundingClientRect();
+    wipeEl.style.left=(r.left+r.width/2)+'px';
+    wipeEl.style.top=(r.top+r.height/2)+'px';
+    wipeEl.classList.remove('go'); void wipeEl.offsetWidth; wipeEl.classList.add('go');
+  }
+
+  beimScrollen(markieren);
+  beimUmbauen(aufbauen, false);
+  neuRechnen.push(aufbauen);
+  aufbauen(); setzen(0,false); markieren();
+
+  /* wird von Sprach- und Aussehenschalter gebraucht */
+  window.__refreshDock=function(){ setzen(active,false); };
+}
+
+
+/* ----------------------------------------------------------------
+   Zeitskala
+   Drei Abschnitte benutzen sie: das Problem, das erste Werkzeug und
+   die Stufen der E-Rechnung. Jede Szene hängt direkt an der Scroll-
+   position; der Inhalt entsteht darin nach festen Anteilen.
+   ---------------------------------------------------------------- */
+function Zeitskala(){
+  var K=WB.zeitskala;
+  var flows=$$('.flow');
+  if(!flows.length) return;
+  if(reduce){ root.classList.add('no-pin'); return; }
+
+  /* Wie viele Monate liegen zwischen heute und einem Stichtag */
+  function monateBis(d){
+    var jetzt=new Date();
+    return (d.getFullYear()-jetzt.getFullYear())*12 + (d.getMonth()-jetzt.getMonth());
+  }
+  function restText(el){
+    var teile=(el.getAttribute('data-date')||'').split('.');
+    if(teile.length!==3) return '';
+    var d=new Date(+teile[2], +teile[1]-1, +teile[0]);
+    var m=monateBis(d), en=istEnglisch();
+    if(m<=0){
+      m=-m;
+      if(m<1) return en?'in force since this month':'seit diesem Monat in Kraft';
+      return en ? ('in force for <b>'+m+'</b> month'+(m===1?'':'s'))
+                : ('seit <b>'+m+'</b> Monat'+(m===1?'':'en')+' in Kraft');
+    }
+    return en ? ('in <b>'+m+'</b> month'+(m===1?'':'s')) : ('in <b>'+m+'</b> Monaten');
+  }
+  /* Beim Sprachwechsel werden die Monatsangaben neu geschrieben */
+  window.__setLang=function(){
+    $$('.fleft').forEach(function(el){ el.innerHTML=restText(el); });
+  };
+
+  flows.forEach(function(flow){
+    var box=$('.fscenes',flow), fill=$('.ffill',flow),
+        wash=$('.wash',flow), ticks=$('.ticks',flow);
+    var scenes=$$('.fs',flow), dots=$$('.fdots b',flow), whens=$$('.fwhen span',flow);
+    if(!scenes.length || !box) return;
+    var N=scenes.length, dran=-1;
+
+    var COL=(flow.getAttribute('data-col')||'99,217,196|242,179,61|111,182,232')
+            .split('|').map(function(c){ return c.split(',').map(Number); });
+    function farbe(p){
+      var t=p*(COL.length-1), i=Math.min(COL.length-2, Math.floor(t)), f=t-i;
+      f = f<=K.farbeHaltVon ? 0
+        : (f>=K.farbeHaltBis ? 1 : (f-K.farbeHaltVon)/(K.farbeHaltBis-K.farbeHaltVon));
+      f = soft(f);
+      var a=COL[i], b=COL[i+1];
+      return [Math.round(a[0]+(b[0]-a[0])*f),
+              Math.round(a[1]+(b[1]-a[1])*f),
+              Math.round(a[2]+(b[2]-a[2])*f)];
+    }
+
+    var S=scenes.map(function(el){
+      var rest=$('.fleft',el);
+      if(rest){ rest.innerHTML=restText(rest); }
+      return { el:el,
+        balken:$$('.fbar',el),      /* die Woche in Säulen */
+        zeilen:$$('.frow',el),      /* die Rechnungszeilen */
+        haken :$$('.fchk',el),      /* die Prüfliste vor dem Versand */
+        stufen:$$('[data-rise]',el),/* alles, was der Reihe nach aufsteigt */
+        bilder:$$('.pz',el),        /* Auftauchen und Verschwinden */
+        riegel:$$('.hb',el),        /* wachsende Querbalken */
+        zahlen:$$('.cnum',el),      /* mitzählende Summen */
+        summe :$('.ftot',el), notiz:$('.fnote',el),
+        xml   :$('.fxml',el), stempel:$('.fstamp',el),
+        sicht :-1 };
+    });
+
+    /* Alle Momente liegen übereinander — die Kulisse bekommt die Höhe
+       des längsten, sonst springt der Inhalt bei jedem Wechsel. */
+    function messen(){
+      var h=0;
+      scenes.forEach(function(el){ h=Math.max(h, el.offsetHeight); });
+      if(h){ box.style.height=h+'px'; }
+    }
+
+    function inhalt(s, u){
+      var k, l;
+      for(k=0;k<s.balken.length;k++){
+        l=ramp(u, k*K.balkenSchritt, k*K.balkenSchritt+K.balkenDauer);
+        s.balken[k].firstElementChild.style.opacity=l.toFixed(3);
+        s.balken[k].lastElementChild.style.height=
+          (parseFloat(s.balken[k].style.getPropertyValue('--h'))*outCubic(l)).toFixed(2)+'%';
+      }
+      for(k=0;k<s.zeilen.length;k++){
+        l=soft(ramp(u, k*K.zeileSchritt, k*K.zeileSchritt+K.zeileDauer));
+        s.zeilen[k].style.opacity=l.toFixed(3);
+        s.zeilen[k].style.transform='translateY('+((1-l)*K.zeileWeg).toFixed(1)+'px)';
+      }
+      for(k=0;k<s.haken.length;k++){
+        var von=K.hakenStart+k*K.hakenSchritt;
+        l=soft(ramp(u, von, von+K.hakenDauer));
+        var c=s.haken[k], ring=c.firstElementChild;
+        c.style.opacity=(.3+.7*l).toFixed(3);
+        ring.style.borderColor='rgba(99,217,196,'+(.16+.84*l).toFixed(3)+')';
+        ring.style.background='rgba(99,217,196,'+(.14*l).toFixed(3)+')';
+        ring.firstElementChild.style.strokeDashoffset=(15*(1-l)).toFixed(2);
+      }
+      for(k=0;k<s.stufen.length;k++){
+        var el=s.stufen[k], r=+el.getAttribute('data-rise');
+        l=soft(ramp(u, r*K.stufeSchritt, r*K.stufeSchritt+K.stufeDauer));
+        el.style.opacity=l.toFixed(3);
+        el.style.transform='translateY('+((1-l)*K.stufeWeg).toFixed(1)+'px)';
+      }
+      /* Auftauchen und wieder Verschwinden: data-at sagt wann, data-gone
+         wann es wieder weg ist. Genau das ist die Aussage der Szene. */
+      for(k=0;k<s.bilder.length;k++){
+        var pe=s.bilder[k];
+        var a0=parseFloat(pe.getAttribute('data-at'))||0;
+        var weg=pe.getAttribute('data-gone');
+        l=soft(ramp(u, a0, a0+K.bildDauer));
+        if(weg!==null){ l*= (1-soft(ramp(u, parseFloat(weg), parseFloat(weg)+K.bildDauer))); }
+        pe.style.opacity=l.toFixed(3);
+        if(pe.hasAttribute('data-up')){
+          pe.style.transform='translateY('+((1-l)*K.bildWeg).toFixed(1)+'px)';
+        }
+      }
+      for(k=0;k<s.riegel.length;k++){
+        var vonR=K.riegelStart+k*K.riegelSchritt;
+        l=outCubic(ramp(u, vonR, vonR+K.riegelDauer));
+        s.riegel[k].style.width=
+          (parseFloat(s.riegel[k].style.getPropertyValue('--w'))*l).toFixed(2)+'%';
+      }
+      for(k=0;k<s.zahlen.length;k++){
+        var ce=s.zahlen[k], bis=+ce.getAttribute('data-to');
+        ce.textContent=Math.round(bis*outCubic(ramp(u,K.zahlVon,K.zahlBis)))
+          .toLocaleString(istEnglisch()?'en-US':'de-DE');
+      }
+      if(s.summe){
+        l=soft(ramp(u,K.summeVon,K.summeBis));
+        s.summe.style.opacity=l.toFixed(3);
+        s.summe.style.transform='translateY('+((1-l)*K.summeWeg).toFixed(1)+'px)';
+      }
+      if(s.notiz){ s.notiz.style.opacity=soft(ramp(u,K.notizVon,K.notizBis)).toFixed(3); }
+      if(s.xml){
+        l=soft(ramp(u,K.xmlVon,K.xmlBis));
+        s.xml.style.opacity=l.toFixed(3);
+        s.xml.style.transform='translateY('+((1-l)*K.xmlWeg).toFixed(1)+'px)';
+      }
+      if(s.stempel){ s.stempel.style.opacity=soft(ramp(u,K.stempelVon,K.stempelBis)).toFixed(3); }
+    }
+
+    function stellen(){
+      var p=fortschritt(flow);
+
+      /* Hintergrund: Achse zieht vorbei, Farbfeld wandert und wechselt */
+      var c=farbe(p), rgb=c[0]+','+c[1]+','+c[2];
+      ticks.style.backgroundPosition=
+        (-p*K.achseTempo).toFixed(1)+'px 0,'+(-p*K.achseFein).toFixed(1)+'px 0';
+      wash.style.background='radial-gradient(52% 50% at '+(12+p*74).toFixed(1)+'% '+
+        (44+Math.sin(p*Math.PI)*12).toFixed(1)+'%, rgba('+rgb+',.5) 0%, rgba('+rgb+',0) 74%)';
+      fill.style.width=(p*100).toFixed(2)+'%';
+      fill.style.background='rgb('+rgb+')';
+
+      var x=p*N, akt=0, best=-1;
+      for(var i=0;i<N;i++){
+        var s=S[i], t=x-i;
+        /* Der vorige Moment ist ganz weg, bevor der nächste anfängt. */
+        var op = (i===0)   ? 1-ramp(t,K.szeneAus,1)
+               : (i===N-1) ? ramp(t,0,K.szeneEin)
+                           : Math.min(ramp(t,0,K.szeneEin), 1-ramp(t,K.szeneAus,1));
+        op=soft(cl(op));
+        if(op!==s.sicht){
+          s.sicht=op;
+          s.el.style.opacity=op.toFixed(3);
+          s.el.style.visibility = op>.004 ? 'visible' : 'hidden';
+        }
+        if(op>.004){
+          s.el.style.transform='translateY('+((0.42-cl(t))*K.szeneSchub).toFixed(1)+'px)';
+          inhalt(s, cl(ramp(t,K.inhaltVon,K.inhaltBis)));
+        }
+        if(op>best){ best=op; akt=i; }
+      }
+
+      if(akt!==dran){
+        dran=akt;
+        dots.forEach(function(d,k){ d.classList.toggle('on', k===akt); });
+        whens.forEach(function(w,k){ w.classList.toggle('on', k===akt); });
+      }
+      dots.forEach(function(d,k){ d.style.background = k<=akt ? 'rgb('+rgb+')' : ''; });
+    }
+
+    function alles(){ messen(); stellen(); }
+    beimScrollen(stellen);
+    beimUmbauen(alles);
+    neuRechnen.push(alles);
+    wennGesetzt(alles);
+  });
+}
+
+
+/* ----------------------------------------------------------------
+   Der gläserne Koffer im Ring
+   Vier Klötzchen laufen auf einer liegenden Ellipse. Die Scroll-
+   position ist der Drehwinkel. Wer vorn steht, wird groß, öffnet
+   seine Beschreibung und lässt sein Fach im Koffer aufleuchten.
+   ---------------------------------------------------------------- */
+function Ring(){
+  var K=WB.ring;
+  var wrap=byId('ringwrap');
+  if(!wrap) return;
+  var scene=byId('ringScene'), glow=byId('ringGlow'), orbit=byId('ringOrbit'),
+      hinten=byId('orbBack'), vorne=byId('orbFront'), box=byId('ringPanels');
+  var texte =$$('.rp', wrap),
+      kloetze=$$('.brick', scene),
+      faecher=$$('.slot', scene),
+      dots   =$$('.fdots b', wrap),
+      whens  =$$('.ring-when span', wrap),
+      fill   =$('.ffill', wrap);
+  var N=kloetze.length, dran=-1, TAU=Math.PI*2;
+  if(reduce || !N) return;      /* ohne Bewegung zeigt .no-pin alle vier nebeneinander */
+
+  /* Alle Beschreibungen liegen übereinander — die Bühne bekommt die Höhe
+     der längsten, sonst springt die Leiste darunter bei jedem Wechsel. */
+  function messen(){
+    var h=0;
+    texte.forEach(function(el){ h=Math.max(h, el.offsetHeight); });
+    if(h){ box.style.height=h+'px'; }
+  }
+
+  function masse(){
+    var w=scene.clientWidth, h=scene.clientHeight;
+    return {w:w, h:h, cx:w/2, cy:h*K.mitteHoch, rx:w*K.breite, ry:h*K.tiefe};
+  }
+
+  function bahn(g){
+    orbit.setAttribute('viewBox','0 0 '+g.w+' '+g.h);
+    var l=(g.cx-g.rx).toFixed(1), y=g.cy.toFixed(1), d=(g.rx*2).toFixed(1);
+    hinten.setAttribute('d','M'+l+' '+y+'a'+g.rx.toFixed(1)+' '+g.ry.toFixed(1)+' 0 0 1 '+d+' 0');
+    vorne .setAttribute('d','M'+l+' '+y+'a'+g.rx.toFixed(1)+' '+g.ry.toFixed(1)+' 0 0 0 '+d+' 0');
+  }
+
+  function stellen(){
+    var p=fortschritt(wrap);
+    var g=masse();
+    bahn(g);
+
+    var best=0, bd=-1;
+    for(var i=0;i<N;i++){
+      /* Vorn ist unten (90°). Über die volle Strecke kommt jeder
+         Baustein genau einmal an die Reihe. */
+      var th=Math.PI/2 + i*(TAU/N) - p*TAU*(N-1)/N;
+      var x=g.cx+g.rx*Math.cos(th), y=g.cy+g.ry*Math.sin(th);
+      var vorn=(Math.sin(th)+1)/2;                 /* 1 = ganz vorn, 0 = ganz hinten */
+      var s=K.kleinstmass+(1-K.kleinstmass)*vorn;
+      var b=kloetze[i];
+      b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) '+
+                        'translate(-50%,-50%) scale('+s.toFixed(3)+')';
+      b.style.opacity=(K.blassHinten+(1-K.blassHinten)*vorn).toFixed(3);
+      b.style.zIndex=String(Math.round(vorn*100));
+      b.style.filter = vorn<K.unschaerfeAb
+        ? 'blur('+((K.unschaerfeAb-vorn)*K.unschaerfe).toFixed(2)+'px)' : '';
+
+      /* Winkelabstand zur vordersten Stelle: daraus Beschreibung und Fach */
+      var dth=Math.abs(((th-Math.PI/2)%TAU+TAU+Math.PI)%TAU-Math.PI);
+      var op=soft(cl(1-dth/(Math.PI/N)));
+      var pa=texte[i];
+      pa.style.opacity=op.toFixed(3);
+      pa.style.visibility = op>.004 ? 'visible' : 'hidden';
+      pa.style.transform='translateY('+((1-op)*K.schriftWeg).toFixed(1)+'px)';
+
+      var f=faecher[K.faecher[i]], c=K.farben[i];
+      f.style.background ='rgba('+c+','+(0.03+K.fachFuellung*op).toFixed(3)+')';
+      f.style.borderColor='rgba('+c+','+(0.14+K.fachRand*op).toFixed(3)+')';
+      f.style.borderStyle= op>.5 ? 'solid' : 'dashed';
+      f.style.boxShadow  = op>.02
+        ? '0 0 14px -2px rgba('+c+','+(K.fachSchein*op).toFixed(3)+')' : 'none';
+
+      if(vorn>bd){ bd=vorn; best=i; }
+    }
+
+    var acc=K.farben[best];
+    glow.style.background='radial-gradient(closest-side,rgba('+acc+','+K.schleier+'),transparent 74%)';
+    if(fill){ fill.style.width=(p*100).toFixed(2)+'%'; fill.style.background='rgb('+acc+')'; }
+    dots.forEach(function(el,k){
+      el.classList.toggle('on', k===best);
+      el.style.background = k<=best ? 'rgb('+acc+')' : '';
+    });
+    if(best!==dran){
+      dran=best;
+      whens.forEach(function(el,k){ el.classList.toggle('on', k===best); });
+    }
+  }
+
+  function alles(){ messen(); stellen(); }
+  beimScrollen(stellen);
+  beimUmbauen(alles);
+  neuRechnen.push(alles);
+  wennGesetzt(alles);
+}
+
+
+/* ----------------------------------------------------------------
+   Der Bogen mit den gebauten Werkzeugen
+   Die Karten liegen aufgefächert wie in der Hand: wie weit eine
+   Karte von der Mitte weg ist, entscheidet über Neigung, Tiefe und
+   Deckkraft. Alles hängt an der Scrollposition der Leiste.
+   ---------------------------------------------------------------- */
+function Bogen(){
+  var K=WB.bogen;
+  var track=byId('arcTrack');
+  if(!track) return;
+  var karten=$$('.pc', track);
+  if(!karten.length) return;
+  var zurueck=byId('arcPrev'), vor=byId('arcNext'),
+      balken=byId('arcThumb'), zaehler=byId('arcCount');
+  var vorn=-1;
+
+  function zwei(n){ return (n<10?'0':'')+n; }
+  function schrittweite(){
+    return karten.length>1
+      ? (karten[1].getBoundingClientRect().left-karten[0].getBoundingClientRect().left)
+      : 260;
+  }
+
+  function stellen(){
+    var r=track.getBoundingClientRect(), mitte=r.left+r.width/2;
+    var step=schrittweite()||260;
+    var best=0, bd=Infinity;
+    karten.forEach(function(c,i){
+      var cr=c.getBoundingClientRect(), d=(cr.left+cr.width/2-mitte)/step;
+      var ad=Math.min(Math.abs(d), K.maxAbstand);
+      if(Math.abs(d)<bd){ bd=Math.abs(d); best=i; }
+      if(!reduce){
+        var k=Math.max(-K.maxAbstand, Math.min(K.maxAbstand, d));
+        c.style.transform='translateY('+(k*k*K.senke).toFixed(1)+'px) '+
+                          'rotate('+(k*K.neigung).toFixed(2)+'deg) '+
+                          'scale('+(1-ad*K.schrumpf).toFixed(3)+')';
+      }
+      c.style.opacity=(1-ad*K.blass).toFixed(3);
+    });
+    if(best!==vorn){
+      vorn=best;
+      karten.forEach(function(c,i){ c.classList.toggle('is-front', i===best); });
+      if(zaehler){ zaehler.textContent=zwei(best+1)+' / '+zwei(karten.length); }
+    }
+    var max=track.scrollWidth-track.clientWidth;
+    var p=max>1 ? track.scrollLeft/max : 0;
+    if(balken){
+      var w=Math.max(12, 100/karten.length*1.6);
+      balken.style.width=w+'%';
+      balken.style.left=(p*(100-w)).toFixed(2)+'%';
+    }
+    if(zurueck){ zurueck.disabled = track.scrollLeft < K.randLuft; }
+    if(vor){ vor.disabled = track.scrollLeft > max-K.randLuft; }
+  }
+
+  function gehe(richtung){
+    track.scrollBy({left:richtung*schrittweite(), behavior: reduce?'auto':'smooth'});
+  }
+  if(zurueck){ zurueck.addEventListener('click', function(){ gehe(-1); }); }
+  if(vor){ vor.addEventListener('click', function(){ gehe(1); }); }
+
+  /* Mit der Maus lässt sich die Reihe direkt schieben */
+  var unten=false, sx=0, sl=0, bewegt=false;
+  track.addEventListener('pointerdown', function(e){
+    if(e.pointerType==='touch') return;    /* auf dem Finger reicht das native Scrollen */
+    unten=true; bewegt=false; sx=e.clientX; sl=track.scrollLeft;
+    track.classList.add('is-drag');
+  });
+  track.addEventListener('pointermove', function(e){
+    if(!unten) return;
+    var d=e.clientX-sx;
+    if(Math.abs(d)>K.zugSchwelle){ bewegt=true; }
+    track.scrollLeft=sl-d;
+  });
+  function loslassen(){
+    if(!unten) return;
+    unten=false; track.classList.remove('is-drag');
+    if(!bewegt) return;
+    /* auf die nächste Karte einrasten */
+    var r=track.getBoundingClientRect(), mitte=r.left+r.width/2, bd=Infinity, b=null;
+    karten.forEach(function(c){
+      var cr=c.getBoundingClientRect(), d=Math.abs(cr.left+cr.width/2-mitte);
+      if(d<bd){ bd=d; b=c; }
+    });
+    if(b){ track.scrollBy({left:b.getBoundingClientRect().left+b.offsetWidth/2-mitte,
+                           behavior: reduce?'auto':'smooth'}); }
+  }
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    track.addEventListener(ev, loslassen);
+  });
+
+  var wartet=false;
+  track.addEventListener('scroll', function(){
+    if(wartet) return; wartet=true;
+    requestAnimationFrame(function(){ stellen(); wartet=false; });
+  }, {passive:true});
+  beimUmbauen(stellen);
+  neuRechnen.push(stellen);
+  wennGesetzt(stellen);
+}
+
+
+/* ----------------------------------------------------------------
+   Intro: aus dem W wird ein U
+   Eine glühende Kugel setzt sich auf den Mittelstamm des W, schmilzt
+   ihn weg, und die beiden Schalen fließen zu einer zusammen — ein W
+   ist schließlich ein doppeltes U.
+   ---------------------------------------------------------------- */
+function Intro(){
+  var K=WB.intro;
+  var intro=byId('intro');
+  if(!intro) return;
+  var uPath=byId('uPath'), dot=byId('dot'), shift=byId('lockShift'),
+      uHolder=byId('uHolder'), gloss=byId('gloss'), halo=byId('halo'),
+      goo=byId('gooGroup'), wordG=byId('introWord'),
+      st1=byId('mStop1'), st2=byId('mStop2');
+  var brandbar=$('.brandbar'), topveil=byId('topveil');
+  var fertig=false;
+
+  function grundfarbe(){
+    var c=getComputedStyle(root).getPropertyValue('--text').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#EDF0F3';
+  }
+  function mischen(a,b,p){
+    var pa=[1,3,5].map(function(i){ return parseInt(a.substr(i,2),16); });
+    var pb=[1,3,5].map(function(i){ return parseInt(b.substr(i,2),16); });
+    return '#'+pa.map(function(v,i){
+      return Math.round(v+(pb[i]-v)*p).toString(16).padStart(2,'0');
+    }).join('');
+  }
+
+  /* Der Buchstabe als eine Formel: stamm = wie weit der Mittelstamm noch
+     steht, u = wie weit die zwei Schalen zu einer verschmolzen sind. */
+  function buchstabe(stamm, u){
+    var L=K.linksX, MX=K.mitteX, R=K.rechtsX, T=K.obenY,
+        CY=K.bogenY, C=K.kruemmung, D=K.tiefe;
+    var c2x=60+(43-60)*u, c2y=CY+C+(D-C)*u;
+    var fy =CY+(CY+D-CY)*u;
+    var d1x=60+(77-60)*u, d1y=CY+C+(D-C)*u;
+    var d='M '+L+' '+T+' V '+CY+
+          ' C '+L+' '+(CY+C)+' '+c2x.toFixed(2)+' '+c2y.toFixed(2)+' '+MX+' '+fy.toFixed(2);
+    if(stamm < CY-0.5){
+      d += ' L '+MX+' '+stamm.toFixed(2)+' L '+MX+' '+fy.toFixed(2);
+    }
+    d += ' C '+d1x.toFixed(2)+' '+d1y.toFixed(2)+' '+R+' '+(CY+C)+' '+R+' '+CY+' V '+T;
+    return d;
+  }
+
+  function zeigen(){
+    if(brandbar){ brandbar.classList.add('on'); }
+    if(topveil){ topveil.classList.add('on'); }
+  }
+
+  /* Das fertige Logo wandert an seinen Platz oben links und wird dabei
+     so klein, dass es genau auf dem Kopfzeilenlogo zu liegen kommt.
+     Beide Rechtecke werden zur Laufzeit gemessen — dann stimmt es auf
+     jedem Bildschirm, ohne feste Zahlen im Code. */
+  function fliegen(){
+    var svg=$('.intro-svg', intro);
+    var a=byId('introLock'), b=byId('hdrLock');
+    if(!svg||!a||!b||!a.getBoundingClientRect().width){ return false; }
+    if(halo){ halo.style.display='none'; }
+    var ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(), rs=svg.getBoundingClientRect();
+    var s=rb.width/ra.width;
+    var tx=rb.left-(rs.left+(ra.left-rs.left)*s);
+    var ty=rb.top -(rs.top +(ra.top -rs.top )*s);
+    svg.style.transformOrigin='0 0';
+    svg.style.transition='transform '+(K.flugDauer/1000)+'s cubic-bezier(.62,.02,.2,1)';
+    intro.classList.add('fly');
+    document.body.classList.remove('locked');
+    requestAnimationFrame(function(){
+      svg.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+s.toFixed(4)+')';
+    });
+    setTimeout(zeigen, K.zeigeNach);
+    setTimeout(function(){ intro.style.display='none'; }, K.endeNach);
+    return true;
+  }
+
+  function beenden(nachHause){
+    if(fertig) return; fertig=true;
+    if(nachHause && fliegen()){ return; }
+    intro.classList.add('out');
+    document.body.classList.remove('locked');
+    zeigen();
+    setTimeout(function(){ intro.style.display='none'; }, K.ausblenden);
+  }
+
+  if(reduce){
+    uPath.setAttribute('d', buchstabe(K.bogenY,1));
+    intro.style.display='none'; zeigen(); return;
+  }
+
+  uPath.setAttribute('d', buchstabe(K.obenY,0));      /* erstes Bild: das W steht */
+  document.body.classList.add('locked');
+  ['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){
+    addEventListener(ev, function skip(){ removeEventListener(ev, skip); beenden(); },
+                     {passive:true, once:true});
+  });
+
+  var T=K.obenY, CY=K.bogenY, D=K.tiefe, MX=K.mitteX, RB=K.kugel;
+  var t0=performance.now();
+
+  function bild(ts){
+    var t=(ts-t0)/1000;
+    var stamm=T, u=0, cy=T, rx=RB, ry=RB, hitze=0, breite=22;
+
+    if(t < K.anflug){
+      /* Anflug: die Kugel fällt auf die Mitte des W */
+      var e=Math.pow(t/K.anflug, 2);
+      cy = -70 + (T+70)*e;
+      ry = RB*(1+0.16*e); rx = RB*(1-0.12*e);
+      hitze = 0.35+0.65*e;
+    } else if(t < K.anflug+K.schmelzen){
+      /* Schmelzen: der Mittelstamm sackt weg, die Kugel frisst sich nach unten */
+      var p1=(t-K.anflug)/K.schmelzen, e1=inOut(p1);
+      stamm = T + (CY-T)*e1;
+      cy = stamm;
+      hitze = 1;
+      var wobble = Math.sin(p1*Math.PI*3)*0.06;
+      rx = RB*(1+wobble); ry = RB*(1-wobble);
+    } else if(t < K.anflug+K.schmelzen+K.fliessen){
+      /* Fließen: aus zwei Schalen wird eine, die Kugel geht darin auf */
+      var p2=(t-K.anflug-K.schmelzen)/K.fliessen, e2=inOut(p2);
+      stamm = CY;
+      u = e2;
+      cy = CY + D*e2;
+      rx = RB*(1+0.45*Math.sin(Math.PI*e2))*(1-e2);
+      ry = RB*(1-0.40*Math.sin(Math.PI*e2))*(1-e2);
+      hitze = 1-e2;
+      breite = 22+6*e2;
+      var o1=0.92-0.30*e2;
+      st1.setAttribute('offset', o1.toFixed(3));
+      st2.setAttribute('offset', Math.min(1,o1+0.21).toFixed(3));
+      st2.setAttribute('stop-color', mischen(grundfarbe(),'#F2B33D', Math.min(1,e2*1.35)));
+    } else {
+      stamm=CY; u=1; rx=0; ry=0; hitze=0; breite=28;
+      st1.setAttribute('offset','0.62'); st2.setAttribute('offset','0.83');
+      st2.setAttribute('stop-color','#F2B33D');
+    }
+
+    uPath.setAttribute('d', buchstabe(stamm,u));
+    uPath.setAttribute('stroke-width', breite.toFixed(2));
+    goo.setAttribute('filter',
+      (t>K.anflug && t<K.anflug+K.schmelzen+K.fliessen) ? 'url(#goo)' : 'none');
+
+    dot.setAttribute('cx', MX); dot.setAttribute('cy', cy.toFixed(2));
+    dot.setAttribute('rx', Math.max(0,rx).toFixed(2));
+    dot.setAttribute('ry', Math.max(0,ry).toFixed(2));
+    halo.setAttribute('cy', cy.toFixed(2));
+    halo.setAttribute('r', (Math.max(0,rx)*1.5).toFixed(2));
+    halo.setAttribute('opacity', (0.55*hitze).toFixed(3));
+    gloss.setAttribute('cx', (MX-rx*0.34).toFixed(2));
+    gloss.setAttribute('cy', (cy-ry*0.42).toFixed(2));
+    gloss.setAttribute('rx', (rx*0.34).toFixed(2));
+    gloss.setAttribute('ry', (ry*0.23).toFixed(2));
+    gloss.setAttribute('opacity', (0.55*Math.max(0,1-hitze*0.4)*(rx/RB)).toFixed(3));
+
+    var tn=K.anflug+K.schmelzen+K.fliessen*0.62;
+    if(t>tn){
+      var pn=Math.min(1,(t-tn)/K.name), pe=inOut(pn);
+      wordG.setAttribute('opacity',(pn*pn).toFixed(3));
+      wordG.setAttribute('transform','translate('+(-30*(1-pe)).toFixed(1)+' 0)');
+      /* das U rückt zur Seite und macht dem Namen Platz */
+      uHolder.setAttribute('transform','translate('+(320+K.ruecken*pe).toFixed(1)+' 0)');
+      shift.setAttribute('transform','translate('+(K.ruecken*pe).toFixed(1)+' 0)');
+    }
+    if(t < K.anflug+K.schmelzen+K.fliessen+K.name+K.halten){ requestAnimationFrame(bild); }
+    else { beenden(true); }
+  }
+  requestAnimationFrame(bild);
+}
+
+
+/* ----------------------------------------------------------------
+   Sprachumschaltung direkt in der Seite
+   Die statische zweite Fassung unter en/ bleibt für Direktaufrufe
+   und Suchmaschinen bestehen — der Schalter braucht sie nicht.
+   Welche Stellen übersetzt werden, steht in AUSWAHL.
+   ---------------------------------------------------------------- */
+function Sprache(){
+  var node=byId('i18n');
+  if(!node) return;
+  var D=JSON.parse(node.textContent);
+  var AUSWAHL=[
+    /* Kopf */        '.status','h1 .line span','.hero-sub','.fact b','.fact span',
+    /* Zeitskala */   '.fwhen span','.fs h3','.fs .flead','.fbar em','.fdays span','.fnote',
+                      '.frow span','.ftot span','.ftot i','.fchk','.fstamp','.fpill','.fdate',
+    /* Bilder */      '.pic-l','.blk b','.scrap b','.sum span','.hrow > span','.miss',
+                      '.calc-l','.calc-u',
+    /* Gerüst */      '.eyebrow','h2','.sec-note','.fn h3','.fn p',
+    /* Ring */        '.rp h3','.rp p','.brick b','.ring-when span',
+    /* Person */      '.who p','.col h3','.chip span',
+    /* Bogen */       '.arc-head p','.pc h4','.pc p','.pc .tags span',
+    /* Kontakt */     '.contact-meta span','.slide-label .lt','.cta-hint','.cta-mail',
+                      '.paper label','.send','.fold','.form-note',
+    /* Fuß */         'footer span','.dock-hint'
+  ].join(',');
+  var jetzt=D.lang||'de';
+  var link=$('.lang');
+
+  function umdrehen(map){
+    var zurueck={}; for(var k in map){ zurueck[map[k]]=k; }
+    return zurueck;
+  }
+  function anwenden(text, dock, nach){
+    $$(AUSWAHL).forEach(function(el){
+      if(el.querySelector('svg')) return;          /* Symbole nicht anfassen */
+      var v=text[el.innerHTML.trim()];
+      if(v!==undefined){ el.innerHTML=v; }
+    });
+    $$('.dock-btn').forEach(function(b){
+      var l=dock[b.dataset.label], p=dock[b.dataset.piece];
+      if(l) b.dataset.label=l;
+      if(p) b.dataset.piece=p;
+    });
+    root.lang=nach;
+    if(window.__refreshDock) window.__refreshDock();
+    if(window.__setLang) window.__setLang(nach);
+    if(window.__syncTheme) window.__syncTheme();
+    if(link){
+      link.lastChild.nodeValue = (nach==='de' ? ' EN' : ' DE');
+      link.setAttribute('hreflang', nach==='de' ? 'en' : 'de');
+      link.setAttribute('title', nach==='de' ? 'Switch to English' : 'Auf Deutsch wechseln');
+      link.setAttribute('aria-label', nach==='de' ? 'Auf Englisch wechseln' : 'Switch to German');
+    }
+    jetzt=nach;
+  }
+  if(link){
+    link.addEventListener('click', function(e){
+      e.preventDefault();
+      if(jetzt==='de'){ anwenden(D.text, D.dock, 'en'); }
+      else { anwenden(umdrehen(D.text), umdrehen(D.dock), 'de'); }
+    });
+  }
+}
+
+
+/* ----------------------------------------------------------------
+   Zum Schreiben ziehen
+   Der Knopf will bis ans Ende gezogen werden — vorher springt er
+   zurück. Erst dann fährt der Brief aus dem Schlitz und wird zum
+   Formular. Läuft für jedes Vorkommen von .unlock auf der Seite.
+   ---------------------------------------------------------------- */
+function Schieber(){
+  var K=WB.schieber;
+  $$('.unlock').forEach(function(unlock){
+    var slide=$('.slide',unlock), knob=$('.slide-knob',unlock),
+        fill=$('.slide-fill',unlock), lab=$('.slide-label',unlock),
+        env=$('.env',unlock), foldBtn=$('.fold',unlock),
+        row=unlock.closest('.cta-row'),
+        hintEl=row ? $('.cta-hint',row) : null;
+    if(!slide||!knob||!env) return;
+
+    var max=1, x=0, zieht=false, offen=false, startX=0, startPos=0, bewegt=false;
+    function messen(){ max=Math.max(1, slide.clientWidth-K.knopfLuft-knob.offsetWidth); }
+    function setzen(px){
+      x=Math.max(0, Math.min(max, px));
+      knob.style.transform='translateX('+x.toFixed(1)+'px)';
+      fill.style.width=(x+knob.offsetWidth).toFixed(1)+'px';
+      lab.style.opacity=(1-Math.min(1, x/(max*K.schriftWeg))).toFixed(3);
+      slide.setAttribute('aria-valuenow', String(Math.round(x/max*100)));
+    }
+    function aufklappen(){
+      if(offen) return;
+      offen=true;
+      slide.classList.remove('is-drag'); slide.classList.add('done');
+      setzen(max);
+      env.hidden=false; unlock.classList.add('open');
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){ env.classList.add('open'); });
+      });
+      var en=istEnglisch();
+      if(hintEl){ hintEl.textContent = en ? 'The letter is open' : 'Der Brief ist offen'; }
+      slide.setAttribute('aria-label', en ? 'Letter open' : 'Brief geöffnet');
+      setTimeout(function(){
+        /* Wenn der Brief unter dem Bildrand liegt, nachrücken */
+        if(env.getBoundingClientRect().bottom > innerHeight-K.randUnten){
+          env.scrollIntoView({behavior: reduce?'auto':'smooth', block:'end'});
+        }
+      }, K.briefWarten);
+      setTimeout(function(){
+        var f=$('input[type=email]', env);
+        if(f && fine){ f.focus({preventScroll:true}); }
+      }, K.fokusWarten);
+    }
+    function zuklappen(){
+      if(!offen) return;
+      offen=false;
+      env.classList.remove('open'); unlock.classList.remove('open');
+      slide.classList.remove('done');
+      setzen(0);
+      var en=istEnglisch();
+      if(hintEl){ hintEl.textContent = en ? 'Slide to the right' : 'Nach rechts ziehen'; }
+      slide.setAttribute('aria-label',
+        en ? 'Slide right to write' : 'Zum Schreiben nach rechts ziehen');
+      setTimeout(function(){ if(!offen){ env.hidden=true; } }, K.zuklappen);
+      slide.focus();
+    }
+
+    knob.addEventListener('pointerdown', function(e){
+      if(offen) return;
+      zieht=true; bewegt=false; messen(); startX=e.clientX; startPos=x;
+      slide.classList.add('is-drag');
+      try{ knob.setPointerCapture(e.pointerId); }catch(err){}
+      e.preventDefault();
+    });
+    knob.addEventListener('pointermove', function(e){
+      if(!zieht) return;
+      var d=e.clientX-startX;
+      if(Math.abs(d)>2){ bewegt=true; }
+      setzen(startPos+d);
+    });
+    function loslassen(){
+      if(!zieht) return;
+      zieht=false; slide.classList.remove('is-drag');
+      if(x/max > K.ausloesen){ aufklappen(); }
+      else if(!bewegt && reduce){ aufklappen(); }   /* ohne Bewegung reicht ein Tipp */
+      else { setzen(0); }
+    }
+    knob.addEventListener('pointerup', loslassen);
+    knob.addEventListener('pointercancel', loslassen);
+    knob.addEventListener('lostpointercapture', loslassen);
+
+    slide.addEventListener('keydown', function(e){
+      if(offen && e.key!=='Escape') return;
+      messen();
+      if(e.key==='ArrowRight'){
+        e.preventDefault(); setzen(x+max*K.schrittTaste);
+        if(x>=max-.5){ aufklappen(); }
+      }
+      else if(e.key==='ArrowLeft'){ e.preventDefault(); setzen(x-max*K.schrittTaste); }
+      else if(e.key==='End'||e.key==='Enter'||e.key===' '){ e.preventDefault(); aufklappen(); }
+      else if(e.key==='Escape'){ e.preventDefault(); zuklappen(); }
+    });
+    if(foldBtn){ foldBtn.addEventListener('click', zuklappen); }
+    beimUmbauen(function(){ messen(); setzen(offen?max:0); });
+    messen(); setzen(0);
+  });
+}
+
+
+/* ----------------------------------------------------------------
+   Das Formular
+   Ohne eingetragenen Endpunkt öffnet sich das Mailprogramm mit
+   fertig ausgefülltem Text — die Seite funktioniert also schon,
+   bevor ein Dienst dahinter hängt.
+   ---------------------------------------------------------------- */
+function Formular(){
+  var K=WB.kontakt;
+  $$('form.paper').forEach(function(form){
+    var msg=$('.form-msg', form);
+    if(!msg) return;
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var mail=form.email.value.trim(), text=form.text.value.trim();
+      msg.className='form-msg';
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)){
+        msg.textContent='Die E-Mail-Adresse stimmt so noch nicht.';
+        msg.className='form-msg err'; form.email.focus(); return;
+      }
+      if(text.length < 5){
+        msg.textContent='Ein Satz genügt — aber ganz leer hilft mir nicht weiter.';
+        msg.className='form-msg err'; form.text.focus(); return;
+      }
+      var url=form.dataset.endpoint;
+      if(!url){
+        location.href='mailto:'+K.adresse
+          + '?subject=' + encodeURIComponent(K.betreff)
+          + '&body=' + encodeURIComponent(text + '\n\nAntwort bitte an: ' + mail);
+        msg.textContent='Das E-Mail-Programm öffnet sich mit dem fertigen Text.';
+        return;
+      }
+      msg.textContent='Wird gesendet …';
+      fetch(url,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(form)})
+        .then(function(r){
+          if(!r.ok) throw new Error();
+          form.reset();
+          msg.textContent='Angekommen. Ich melde mich innerhalb von zwei Tagen.';
+        })
+        .catch(function(){
+          msg.textContent='Das hat nicht geklappt — bitte direkt an '+K.adresse+'.';
+          msg.className='form-msg err';
+        });
+    });
+  });
+}
+
+
+/* ----------------------------------------------------------------
+   Aussehen: dunkel oder hell
+   ---------------------------------------------------------------- */
+function Aussehen(){
+  var btn=byId('themeBtn');
+  if(!btn) return;
+  function gleichziehen(){
+    var hell = root.getAttribute('data-theme')==='light';
+    var en = istEnglisch();
+    btn.setAttribute('aria-pressed', hell?'true':'false');
+    btn.setAttribute('aria-label', hell
+      ? (en?'Switch to the dark appearance':'Dunkles Aussehen einschalten')
+      : (en?'Switch to the light appearance':'Helles Aussehen einschalten'));
+  }
+  btn.addEventListener('click', function(){
+    var naechstes = root.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', naechstes);
+    try{ localStorage.setItem('wb-theme', naechstes); }catch(e){}
+    gleichziehen();
+    if(window.__refreshDock){ window.__refreshDock(); }
+  });
+  window.__syncTheme=gleichziehen;
+  gleichziehen();
+}
+
+
+/* ----------------------------------------------------------------
+   Kleinigkeiten: Einblenden, Schleier, Schriftzug am Zeiger
+   ---------------------------------------------------------------- */
+function Einblenden(){
+  var K=WB.einblenden;
+  if(reduce || !('IntersectionObserver' in window)) return;
+  var ziele=$$('.fn, .who, #problem h2, #stichtag h2, #werkzeug h2, #kasten h2');
+  var unten=ziele.filter(function(el){
+    return el.getBoundingClientRect().top > innerHeight*K.abBildhoehe;
+  });
+  unten.forEach(function(el){ el.classList.add('reveal-ready'); });
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('reveal-in'); io.unobserve(e.target); }
+    });
+  }, {rootMargin:K.rootMargin, threshold:K.schwelle});
+  unten.forEach(function(el,i){
+    el.style.transitionDelay=Math.min(i%4,3)*K.versatz+'ms';
+    io.observe(el);
+  });
+}
+
+function Schleier(){
+  var veil=byId('topveil');
+  if(!veil) return;
+  function setzen(){
+    veil.style.opacity=Math.min(1, scrollY/WB.schleier.volleStaerke).toFixed(3);
+  }
+  beimScrollen(setzen);
+  setzen();
+}
+
+function SchriftzugAmZeiger(){
+  var K=WB.kopf;
+  if(!fine || reduce) return;
+  var hero=$('.hero');
+  if(!hero) return;
+  var zeilen=$$('h1 .line span');
+  var geboren=performance.now();
+  hero.addEventListener('pointermove', function(e){
+    if(performance.now()-geboren < K.ruhe) return;   /* erst die Einblendung fertig laufen lassen */
+    var r=hero.getBoundingClientRect();
+    var f=cl((e.clientX-r.left)/r.width);
+    zeilen.forEach(function(el,i){
+      el.style.animation='none';
+      el.style.fontVariationSettings=
+        "'wdth' "+(K.breiteVon+f*K.breiteSpanne+i*2).toFixed(1)+
+        ", 'wght' "+(K.gewichtVon+f*K.gewichtSpanne).toFixed(0);
+    });
+  });
+}
+
+
+/* ================================================================
+   4 · START
+   ================================================================ */
+Dock();
+Zeitskala();
+Ring();
+Bogen();
+Einblenden();
+Intro();
+Sprache();
+Formular();
+Schieber();
+Aussehen();
+Schleier();
+SchriftzugAmZeiger();
+
+})();
+</script>
+
+
+</body>
+</html>
