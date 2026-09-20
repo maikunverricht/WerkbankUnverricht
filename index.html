@@ -42,7 +42,6 @@
     --text-3:#6B7683;
     /* Glas: Füllung, Rand, Schatten */
     --glass:rgba(16,22,31,.55);
-    --glass-2:rgba(255,255,255,.045);
     --glass-edge:rgba(255,255,255,.10);
     --glass-active:rgba(255,255,255,.09);
     --shadow:0 18px 46px -22px rgba(0,0,0,.75);
@@ -112,7 +111,6 @@
     --text-2:#4A5563;
     --text-3:#7A8493;
     --glass:rgba(255,255,255,.62);
-    --glass-2:rgba(255,255,255,.55);
     --glass-edge:rgba(255,255,255,.85);
     --glass-active:rgba(17,28,44,.07);
     --shadow:0 20px 44px -24px rgba(20,36,60,.38);
@@ -850,6 +848,63 @@
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
     .reveal-ready{opacity:1;transform:none;}
   }
+
+/* ═══════════════════════════════════════════════════════════════
+   WERKBANK — kanonischer Token-Satz, Stand 19.09.2026
+   Eine Quelle für Auftritt und Werkzeuge. Die Aliase am Ende halten
+   die gewachsenen Namen am Leben, bis alles die kanonischen benutzt.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  /* Schrift */
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  /* Flächen und Schrift */
+  --void:#06090E;
+  --text:#EDF0F3; --text-2:#9BA6B2; --text-3:#6B7683;
+  --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.17);
+  --glass:rgba(16,22,31,.55);          /* Glas mit Blur dahinter */
+  --film:rgba(255,255,255,.045);       /* heller Schleier auf Glas */
+  --surface:rgba(12,17,24,.86);        /* deckende Fläche: Dialog, Tafel */
+  --shadow:0 18px 46px -22px rgba(0,0,0,.75);
+  /* Akzente */
+  --amber:#F2B33D; --amber-soft:rgba(242,179,61,.14);
+  --free:#63D9C4; --free-ink:#63D9C4;
+  --over:#EE8E6A; --red-ink:#E8646E;
+  --ink:#12171F;                       /* Schrift auf Bernstein */
+  --em-1:#F2B33D; --em-2:#F7D68C; --em-3:#63D9C4;
+  /* Bewegung */
+  --t-s:.25s; --t-m:.45s; --t-lang:.8s;
+  --kurve:cubic-bezier(.2,.8,.2,1);      /* die Handschrift des Hauses */
+  --t-kurz:var(--t-s); --t-aussehen:.35s;
+  /* Aliase auf die gewachsenen Namen */
+  --teal:var(--free); --accent:var(--amber); --accent2:var(--free);
+  --acc-brand:var(--amber);
+  --txt:var(--text); --muted:var(--text-2); --muted-2:var(--text-3);
+  --panel:var(--glass); --panel2:var(--film); --glass-2:var(--surface);
+  --ok:var(--free-ink); --bad:var(--red-ink); --danger:var(--red-ink);
+  --off:var(--text-3); --on-accent:var(--ink);
+}
+html[data-theme="light"]{
+  --void:#EEF1F6;
+  --text:#111923; --text-2:#4A5563; --text-3:#7A8493;
+  --line:rgba(17,28,44,.10); --line-strong:rgba(17,28,44,.20);
+  --glass:rgba(255,255,255,.62);
+  --film:rgba(255,255,255,.55);
+  --surface:rgba(250,251,253,.92);
+  --shadow:0 20px 44px -24px rgba(20,36,60,.38);
+  --amber:#E0A21F; --amber-soft:rgba(224,162,31,.16);
+  --free:#2FA894; --free-ink:#17806D;
+  --over:#D2704A; --red-ink:#C6404E;
+  --em-1:#B8791A; --em-2:#8E7A26; --em-3:#14796A;
+}
+
+/* Dekoration kostet am Telefon am meisten und bringt dort am wenigsten:
+   Farbfelder stehen still, Weichzeichner kleiner, Schimmer aus. */
+@media (max-width:820px),(pointer:coarse){
+  .blob{animation:none!important;filter:blur(48px)}
+  .slide-label{animation:none!important}
+}
 </style>
 
 <script>
