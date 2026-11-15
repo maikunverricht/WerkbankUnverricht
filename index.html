@@ -186,7 +186,8 @@
   .sec-note strong{color:var(--text);font-weight:600;}
 
   /* ---------- Kopf ---------- */
-  .hero{padding-block:var(--wb-kopf-oben) 0;}
+  /* Unten Platz, damit die Knöpfe nicht unter der Leiste liegen */
+  .hero{padding-block:var(--wb-kopf-oben) clamp(84px,12vh,132px);}
   @media (max-width:760px){ :root{--wb-kopf-oben:118px;} }
   h1{font-family:var(--display);font-size:clamp(40px,7.8vw,94px);line-height:.98;letter-spacing:-.045em;
     margin:0;text-wrap:balance;}
@@ -206,11 +207,35 @@
   .fact b{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
   .fact span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
 
-  /* ---------- Die Vorstellung im Kopf ----------
-     Gesicht und Name zuerst. Das Foto steht links, der Text daneben;
+  /* ---------- Der Kopf: die Firma zuerst ----------
+     Einspaltig. Zuerst was die Werkbank baut, dann die Namen der sechs
+     Werkzeuge, dann die Herkunft. Das Gesicht kommt weiter unten. */
+  .kopf .eyebrow{margin-bottom:16px;}
+  .kopf h1{font-size:clamp(34px,6.4vw,78px);}
+  .kopf .hero-sub{margin-top:24px;max-width:56ch;}
+  .kopf-liste{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 0;padding:0;list-style:none;
+    animation:fade .8s ease .42s both;}
+  .kopf-liste li{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--text-2);background:var(--blatt);border:1px solid var(--line);
+    border-radius:999px;padding:7px 13px;white-space:nowrap;}
+  .kopf-aktion{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;
+    margin-top:clamp(28px,3.4vw,40px);animation:fade .8s ease .54s both;}
+  .knopf-haupt,.knopf-neben{display:inline-flex;align-items:center;gap:10px;border-radius:999px;
+    font-size:15px;text-decoration:none;padding:13px 22px;transition:transform .2s ease,
+    filter .2s ease,color .2s ease,border-color .2s ease;}
+  .knopf-haupt{background:var(--acc);color:#120D02;font-weight:650;}
+  .knopf-haupt svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .knopf-haupt:hover{transform:translateY(-1px);filter:brightness(1.07);}
+  .knopf-neben{border:1px solid var(--line);color:var(--text-2);}
+  .knopf-neben:hover{color:var(--text);border-color:var(--text-3);}
+
+  /* ---------- Die Vorstellung bei der Person ----------
+     Das Foto steht links, Name und ein Satz daneben;
      auf schmalen Geräten rückt das Foto nach oben und wird kleiner. */
   .vor{display:grid;grid-template-columns:minmax(200px,var(--wb-portraet)) 1fr;
-    gap:clamp(20px,4vw,52px);align-items:center;}
+    gap:clamp(20px,4vw,52px);align-items:center;
+    margin:clamp(28px,3.6vw,44px) 0 clamp(30px,4vw,48px);}
   .vor-bild{position:relative;justify-self:center;width:100%;}
   .vor-schein{position:absolute;left:50%;top:48%;width:150%;aspect-ratio:1.1/1;
     transform:translate(-50%,-50%);border-radius:50%;filter:blur(46px);pointer-events:none;
@@ -223,9 +248,11 @@
     -webkit-mask-image:linear-gradient(to top,transparent 0,#000 14%);
             mask-image:linear-gradient(to top,transparent 0,#000 14%);}
   html[data-theme="light"] .vor-bild img{filter:drop-shadow(0 26px 40px rgba(20,36,60,.22)) contrast(1.01);}
-  .vor-text .eyebrow{margin-bottom:16px;}
-  .vor-text h1{font-size:clamp(34px,5.6vw,66px);}
-  .vor-text .hero-sub{margin-top:22px;}
+  .wer-name{display:grid;gap:3px;margin:0 0 14px;}
+  .wer-name b{font-family:var(--display);font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.02em;}
+  .wer-name span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--text-3);}
+  .wer-satz{margin:0;color:var(--text-2);font-size:clamp(15px,1.8vw,17px);max-width:52ch;}
   .record{margin-top:clamp(24px,3vw,34px);padding-top:clamp(20px,2.4vw,26px);
     border-top:1px solid var(--line);}
   .record p{margin:0;color:var(--text-2);font-size:15px;max-width:60ch;}
@@ -236,10 +263,13 @@
     color:var(--text-3);}
   .refs .sep{color:var(--text-3);}
   @media (max-width:820px){
-    .vor{grid-template-columns:1fr;gap:12px;}
-    .vor-bild{order:-1;max-width:188px;}
+    .kopf-liste{gap:7px;margin-top:26px;}
+    .kopf-liste li{font-size:10px;letter-spacing:.08em;padding:6px 11px;}
+    .kopf-aktion{gap:10px;}
+    .knopf-haupt,.knopf-neben{padding:12px 18px;font-size:14.5px;}
+    .vor{grid-template-columns:1fr;gap:10px;}
+    .vor-bild{order:-1;max-width:188px;justify-self:start;}
     .vor-schein{top:40%;width:190%;}
-    .vor-text .eyebrow{margin-bottom:12px;}
   }
 
   /* ---------- Das Regal: sechs Bücher, jedes mit seiner Geschichte ----------
@@ -696,71 +726,33 @@
 <div class="page">
 
   <section class="hero" id="start">
-    <div class="vor">
-      <div class="vor-bild">
-        <span class="vor-schein" aria-hidden="true"></span>
-        <picture>
-          <source srcset="portrait-cut.webp" type="image/webp">
-          <img src="portrait-cut.png" width="677" height="913" loading="eager" decoding="async" alt="Maik Unverricht">
-        </picture>
-      </div>
-
-      <div class="vor-text">
-        <p class="eyebrow">Werkbank Unverricht</p>
+    <div class="kopf">
+        <p class="eyebrow">Werkbank Unverricht · Anwendungen auf Maß</p>
         <h1>
-          <span class="line"><span>Ich bin <em>Maik Unverricht</em>.</span></span>
+          <span class="line"><span>Werkzeuge, die <em>zeigen</em>,</span></span>
+          <span class="line"><span>was im Betrieb läuft.</span></span>
         </h1>
-        <p class="hero-sub">Ich baue Werkzeuge für kleine Betriebe — damit man sieht, was gerade läuft: welcher Auftrag wo steht, wo die Zeit hingeht, welche Rechnung noch offen ist. Alles im Browser, nichts zu installieren, die Daten bleiben im Betrieb.</p>
+        <p class="hero-sub">Welcher Auftrag wo steht, wo die Zeit hingeht, welche Rechnung noch offen ist. Die Werkbank baut sechs Bücher, die ineinandergreifen — im Browser, nichts zu installieren, die Daten bleiben im Betrieb.</p>
+
+        <ul class="kopf-liste" aria-label="Die sechs Werkzeuge">
+          <li>Auftragsbuch</li><li>Stempeluhr</li><li>Auftragsstatus</li><li>Terminbuch</li><li>Rechnungsbuch</li><li>Belegbuch</li>
+        </ul>
 
         <div class="record">
-          <p><b>Seit drei Jahren</b> baue ich maßgeschneiderte Software für kleine Unternehmen — damit Arbeitsschritte sichtbar und ausführbar werden und der Betrieb sich besser organisieren kann. Davor vierzehn Jahre Software, die im Fahrzeug funktionieren muss.</p>
+          <p><b>Seit drei Jahren</b> entsteht hier maßgeschneiderte Software für kleine Unternehmen — damit Arbeitsschritte sichtbar und ausführbar werden und der Betrieb sich besser organisieren kann.</p>
           <div class="refs">
-            <span class="refs-label">Unter anderem für</span>
+            <span class="refs-label">Im Einsatz unter anderem bei</span>
             <span class="ref">yoRfit</span>
             <span class="sep">·</span>
             <span class="ref">Markus Lorenz Ingenieurbüro</span>
           </div>
         </div>
 
-    <div class="cta-row">
-      <div class="unlock" id="unlock">
-        <div class="slide" id="slide" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
-             aria-label="Zum Schreiben nach rechts ziehen">
-          <span class="slide-fill" id="slideFill" aria-hidden="true"></span>
-          <span class="slide-label" id="slideLabel" aria-hidden="true"><span class="lt">Nachricht schreiben</span></span>
-          <span class="slide-knob" id="knob" aria-hidden="true">
-            <svg class="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            <svg class="ic-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 7"/></svg>
-          </span>
-        </div>
-        <div class="env" id="env" hidden>
-          <div class="env-in">
-            <form class="paper" id="contactForm" data-endpoint="" novalidate>
-              <div class="field">
-                <label for="fMail">E-Mail</label>
-                <input type="email" id="fMail" name="email" required autocomplete="email" placeholder="name@betrieb.de">
-              </div>
-              <div class="field">
-                <label for="fText">Was heute von Hand läuft</label>
-                <textarea id="fText" name="text" required placeholder="Zwei Sätze genügen."></textarea>
-              </div>
-              <div class="form-foot">
-                <button class="send" type="submit">Absenden
-                  <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-                <button class="fold" type="button" id="foldBtn">Zuklappen</button>
-              </div>
-              <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
-              <p class="form-note">Solange kein Dienst dahinter hängt, öffnet Absenden das E-Mail-Programm mit dem fertigen Text. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
-            </form>
-          </div>
-        </div>
-      </div>
-      <span class="cta-side">
-        <span class="cta-hint" id="ctaHint">Nach rechts ziehen</span>
-        <a class="cta-mail" id="ctaMail" href="mailto:maik.unverricht@hotmail.de">maik.unverricht@hotmail.de</a>
-      </span>
+    <div class="kopf-aktion">
+      <a class="knopf-haupt" href="#produkte"><span class="lt">Die Werkzeuge ansehen</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+      <a class="knopf-neben" href="#kontakt">Kontakt aufnehmen</a>
     </div>
-      </div>
     </div>
   </section>
 
@@ -1032,13 +1024,28 @@
   </section>
 
   <section id="person">
-    <p class="eyebrow">Wie ich arbeite</p>
+    <p class="eyebrow">Wer dahinter steht</p>
     <h2>Eine Person, kein Investor</h2>
     <p class="sec-note">Was hier gebaut wird, muss funktionieren, nicht wachsen. Es gibt keinen Plan, der Zehntausend Kunden braucht, damit die Rechnung aufgeht — deshalb darf ein Werkzeug auch klein bleiben, wenn es für seine Aufgabe reicht.</p>
 
+    <div class="vor">
+      <div class="vor-bild">
+        <span class="vor-schein" aria-hidden="true"></span>
+        <picture>
+          <source srcset="portrait-cut.webp" type="image/webp">
+          <img src="portrait-cut.png" width="677" height="913" loading="lazy" decoding="async" alt="Maik Unverricht">
+        </picture>
+      </div>
+
+      <div class="vor-text">
+        <p class="wer-name"><b>Maik Unverricht</b><span>Inhaber · Entwicklung</span></p>
+        <p class="wer-satz">Die Werkbank ist ein Einmannbetrieb: wer das Gespräch führt, baut auch das Werkzeug. Kein Vertrieb dazwischen, kein Team, das weitergibt — und niemand, der am Telefon erst nachfragen muss, wie die Anwendung innen aussieht.</p>
+      </div>
+    </div>
+
     <div class="saeulen">
       <div class="col l">
-        <h3>Wofür ich stehe</h3>
+        <h3>Woran sich jedes Werkzeug hält</h3>
         <div class="chip">
           <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.1"/></svg></i>
           <span><b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld</span>
@@ -1108,7 +1115,7 @@
                 <textarea id="kText" name="text" required placeholder="Zwei Sätze genügen."></textarea>
               </div>
               <div class="form-foot">
-                <button class="send" type="submit">Absenden
+                <button class="send" type="submit"><span class="lt">Absenden</span>
                   <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
                 <button class="fold" type="button">Zuklappen</button>
               </div>
@@ -1158,7 +1165,7 @@
       <svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/></svg></button>
     <button class="dock-btn" type="button" data-sec="produkte" data-label="Werkzeuge" data-acc="#63D9C4" aria-label="Die Werkzeuge">
       <svg viewBox="0 0 24 24"><path d="M4.5 5.2h4v13.6h-4zM10.5 5.2h4v13.6h-4z"/><path d="m16.8 6.4 3.4.9-3 12.6-3.3-.9"/></svg></button>
-    <button class="dock-btn" type="button" data-sec="person" data-label="Person" data-acc="#8FB8E8" aria-label="Wie ich arbeite">
+    <button class="dock-btn" type="button" data-sec="person" data-label="Person" data-acc="#8FB8E8" aria-label="Wer dahinter steht">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg></button>
     <button class="dock-btn" type="button" data-sec="kontakt" data-label="Kontakt" data-acc="#F2B33D" aria-label="Kontakt">
       <svg viewBox="0 0 24 24"><rect x="3.2" y="5.4" width="17.6" height="13.2" rx="2.2"/><path d="m3.8 7 8.2 6 8.2-6"/></svg></button>
@@ -1170,7 +1177,7 @@
 </nav>
 
 <!--I18N-->
-<script id="i18n" type="application/json">{"text":{"Ich bin <em>Maik Unverricht</em>.":"I am <em>Maik Unverricht</em>.","Ich baue Werkzeuge für kleine Betriebe — damit man sieht, was gerade läuft: welcher Auftrag wo steht, wo die Zeit hingeht, welche Rechnung noch offen ist. Alles im Browser, nichts zu installieren, die Daten bleiben im Betrieb.":"I build tools for small businesses — so you can see what is going on: where each job stands, where the hours go, which invoice is still unpaid. All in the browser, nothing to install, and the data stays with the business.","<b>Seit drei Jahren</b> baue ich maßgeschneiderte Software für kleine Unternehmen — damit Arbeitsschritte sichtbar und ausführbar werden und der Betrieb sich besser organisieren kann. Davor vierzehn Jahre Software, die im Fahrzeug funktionieren muss.":"<b>For three years</b> I have been building tailor-made software for small companies — so their working steps become visible and workable and the business can organise itself better. Before that, fourteen years of software that has to work inside a vehicle.","Unter anderem für":"Among others for","Nachricht schreiben":"Write a message","Nach rechts ziehen":"Slide to the right","Die Werkzeuge":"The tools","Sechs Bücher, die voneinander wissen":"Six books that know about each other","Jedes läuft für sich und ist für sich zu gebrauchen. Zusammen tragen sie einen Auftrag von der ersten Zusage bis zum abgelegten Beleg — was einmal erfasst ist, tippt niemand ein zweites Mal.":"Each one works on its own and is useful on its own. Together they carry a job from the first commitment to the filed receipt — whatever is entered once is never typed again.","Tippen Sie auf ein Buch, um zu sehen, wie es arbeitet. Jedes lässt sich auch gleich öffnen und ausprobieren.":"Tap a book to see how it works. Each one can also be opened and tried out right away.","Wie es arbeitet":"How it works","Trägt weiter an":"Hands on to","Und von dort zurück ins":"And from there back into the","Darunter liegt, was alle sechs brauchen: <strong>Kunden und Stammdaten</strong>. Kein eigenes Werkzeug, sondern der Boden — einmal gepflegt, überall dieselbe Anschrift, derselbe Stundensatz.":"Underneath sits what all six need: <strong>customers and master data</strong>. Not a tool of its own but the floor — maintained once, the same address and the same hourly rate everywhere.","Wer, was, zu welchem Satz":"Who, what, at what rate","Auftraggeber, Aufträge und Konditionen an einem Ort — alle anderen bedienen sich hier.":"Clients, jobs and terms in one place — everything else draws on this.","Ohne eine gepflegte Grundlage steht jede Rechnung auf Zuruf: Welcher Stundensatz galt noch mal? War die Anfahrt vereinbart? Das Auftragsbuch hält fest, was gilt — und alle anderen Bücher lesen dort nach.":"Without a kept foundation every invoice rests on hearsay: what was the rate again? Was travel included? The order book records what was agreed — and every other book reads it from there.","Auftraggeber anlegen":"Add the client","Name, Anschrift, Ansprechpartner. Einmal, nicht in jedem Dokument neu.":"Name, address, contact. Once, not again in every document.","Auftrag und Konditionen":"Job and terms","Was vereinbart ist: Satz, Pauschale, Fahrtkosten, Zahlungsziel.":"What was agreed: rate, flat fee, travel, payment terms.","Zeit und Geld kommen dazu":"Time and money join in","Was die anderen Bücher melden, steht am Auftrag: gebuchte Stunden, abgerechnete Beträge.":"What the other books report shows up on the job: hours booked, amounts invoiced.","<b>Was dabei herauskommt:</b> eine Grundlage, die stimmt — und an der man am Jahresende sieht, welcher Auftraggeber sich wirklich gelohnt hat.":"<b>What comes out of it:</b> a foundation that holds — and one that shows at year end which client was actually worth it.","Auftragsbuch öffnen":"Open the order book","Wo die Zeit hingeht":"Where the hours go","Arbeitszeiten stempeln, Kunden und Projekten zuordnen, auswerten.":"Clock working hours, assign them to clients and projects, evaluate.","Zwölf Minuten Auskunft am Telefon, danach gleich weiter. Abends weiß niemand mehr, ob es zehn waren oder zwanzig — und zu welchem Auftrag sie gehörten. Was nicht festgehalten wird, wird nicht bezahlt.":"Twelve minutes of advice on the phone, then straight on. By the evening nobody knows whether it was ten or twenty — or which job they belonged to. What is not recorded does not get paid.","Ein Griff, mehr nicht":"One move, no more","Anfangen, aufhören. Sekundengenau, auch für den Anruf zwischendurch.":"Start, stop. To the second, even for the call in between.","Auf Kunde und Auftrag buchen":"Book it to client and job","Die Buchung findet ihren Platz — Tätigkeit dazu, fertig.":"The entry finds its place — add the activity, done.","Woche und Stundenkonto":"Week and hour account","Was zusammenkam, was offen ist, was schon abgerechnet wurde.":"What added up, what is open, what has already been invoiced.","<b>Was dabei herauskommt:</b> ein Stundenkonto, dem man glauben kann — und eine Rechnung, die nicht geschätzt ist.":"<b>What comes out of it:</b> an hour account you can trust — and an invoice that is not an estimate.","Stempeluhr öffnen":"Open the time clock","Wo jeder Auftrag steht":"Where each job stands","Prozessschritt, verbrauchte Zeit und Budget je Auftrag — mit To-dos, Meilensteinen und Zeitstrahl.":"Stage, hours used and budget per job — with to-dos, milestones and a timeline.","„Wie weit sind wir denn?“ ist die Frage, die am häufigsten gestellt und am schlechtesten beantwortet wird. Hier ist der Auftrag ein Ding, das sichtbar durch seine Zustände wandert — kein Statusfeld in einem Formular.":"“How far along are we?” is the question asked most often and answered worst. Here the job is a thing that visibly travels through its states — not a status field in a form.","Der Schritt wandert":"The stage moves","Angefragt, zugesagt, in Arbeit, abgenommen — man sieht es, statt es zu lesen.":"Enquired, agreed, in progress, signed off — you see it instead of reading it.","To-dos und Meilensteine":"To-dos and milestones","Was noch zu tun ist, und wann es spätestens stehen muss.":"What is left to do, and when it has to stand at the latest.","Budget gegen Zeit":"Budget against hours","Was veranschlagt war, was verbraucht ist — nebeneinander, nicht in zwei Dateien.":"What was quoted, what has been used — side by side, not in two files.","<b>Was dabei herauskommt:</b> eine ehrliche Antwort auf die Frage nach dem Stand — und die Nachkalkulation gleich mit.":"<b>What comes out of it:</b> an honest answer about where things stand — and the margin calculation along with it.","Auftragsstatus öffnen":"Open the job status","Was wann fällig ist":"What is due when","Termine, Fristen und Meilensteine je Auftrag auf einem Zeitstrahl — mit Export in den eigenen Kalender.":"Appointments, deadlines and milestones per job on one timeline — with export to your own calendar.","Fristen stehen selten dort, wo man sie sucht: eine im Kalender, eine im Vertrag, eine im Kopf. Das Terminbuch legt sie an den Auftrag, zu dem sie gehören, und holt sich die Meilensteine aus dem Auftragsstatus dazu.":"Deadlines are rarely where you look for them: one in the calendar, one in the contract, one in your head. The appointment book puts them on the job they belong to and pulls in the milestones from the job status.","Termin anlegen":"Add an appointment","Eigene Termine und Wiedervorlagen, direkt am Auftrag.":"Your own dates and follow-ups, right on the job.","Fristen laufen mit":"Deadlines come along","Was im Auftragsstatus als Meilenstein steht, erscheint hier von selbst.":"Whatever stands as a milestone in the job status appears here by itself.","In den eigenen Kalender":"Into your own calendar","Als ICS heraus — der Termin steht da, wo man ohnehin hinschaut.":"Out as ICS — the date sits where you look anyway.","<b>Was dabei herauskommt:</b> ein Zeitstrahl je Auftrag, auf dem nichts mehr hinten runterfällt.":"<b>What comes out of it:</b> a timeline per job where nothing slips off the back any more.","Terminbuch öffnen":"Open the appointment book","Vom Stundenkonto zum Geld":"From hours to money","Rechnung aus gebuchter Zeit: Entwurf, Festschreibung, offene Posten — als Druck oder als E-Rechnung.":"Invoice from booked hours: draft, commit, unpaid items — as print or as an e-invoice.","Die Rechnung ist der Punkt, an dem sich entscheidet, ob die Arbeit bezahlt wird. Hier wird sie nicht getippt, sondern erzeugt — aus dem, was die Stempeluhr gebucht und das Auftragsbuch vereinbart hat.":"The invoice is where it is decided whether the work gets paid. Here it is not typed but generated — from what the time clock booked and the order book agreed.","Entwurf aus gebuchter Zeit":"Draft from booked hours","Positionen, Satz, Steuer — aus den Buchungen zusammengestellt.":"Line items, rate, tax — assembled from the entries.","Festschreiben":"Commit it","Nummer vergeben, nicht mehr änderbar. Was raus ist, ist raus.":"Number assigned, no longer editable. What is out is out.","Offene Posten":"Unpaid items","Wer hat bezahlt, wer nicht, seit wann — die Frage, die über die Liquidität entscheidet.":"Who has paid, who has not, since when — the question that decides cash flow.","<b>Was dabei herauskommt:</b> eine Rechnung zum Drucken oder als Factur-X — und die Stempeluhr weiß danach, was bereits abgerechnet ist.":"<b>What comes out of it:</b> an invoice to print or as Factur-X — and afterwards the time clock knows what has already been billed.","Rechnungsbuch öffnen":"Open the invoice book","Was reinkommt, nicht nur was rausgeht":"What comes in, not only what goes out","Eingangsbelege sammeln, auswerten und nach Rubrik ablegen — mit offenen Rechnungen und Steuerpaket.":"Collect incoming receipts, evaluate them and file them by category — with unpaid bills and a tax bundle.","Ohne die Ausgaben gibt es keine ehrliche Nachkalkulation — und am Jahresende keinen ruhigen Abend. Das Belegbuch nimmt den Beleg an, wenn er anfällt, und sortiert ihn dorthin, wo ihn der Steuerberater sucht.":"Without the costs there is no honest margin — and no quiet evening at year end. The receipt book takes the receipt when it arrives and files it where the accountant will look for it.","Hineinwerfen":"Drop it in","Foto, PDF, Papier — der Beleg landet sofort im Buch, nicht im Schuhkarton.":"Photo, PDF, paper — the receipt lands in the book at once, not in a shoebox.","Rubrik und Zahlstatus":"Category and payment","Wohin er gehört und ob er schon bezahlt ist — in der Sprache der Steuererklärung.":"Where it belongs and whether it is paid — in the language of the tax return.","Steuerpaket fürs Jahr":"Tax bundle for the year","Alles beisammen, nach Rubrik geordnet, zur Übergabe fertig.":"All together, sorted by category, ready to hand over.","<b>Was dabei herauskommt:</b> eine Ablage, in der nichts mehr gesucht wird — und ein Jahresabschluss, der an einem Nachmittag übergeben ist.":"<b>What comes out of it:</b> a filing system where nothing is searched for any more — and a year end handed over in a single afternoon.","Belegbuch öffnen":"Open the receipt book","Wie ich arbeite":"How I work","Eine Person, kein Investor":"One person, no investors","Was hier gebaut wird, muss funktionieren, nicht wachsen. Es gibt keinen Plan, der Zehntausend Kunden braucht, damit die Rechnung aufgeht — deshalb darf ein Werkzeug auch klein bleiben, wenn es für seine Aufgabe reicht.":"What gets built here has to work, not scale. There is no plan that needs ten thousand customers to add up — which is why a tool may stay small when small is enough for its job.","Wofür ich stehe":"What I stand for","Woher das kommt":"Where this comes from","<b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld":"<b>Visible</b>A job is a thing you can see — not a status field","<b>Anfassbar</b>Ziehen und schieben statt Eingabemaske":"<b>Hands-on</b>Drag and move instead of filling in a form","<b>Sofort</b>Jede Änderung zeigt gleich ihre Folge":"<b>Immediate</b>Every change shows its effect right away","<b>Klartext</b>„offen“ und „bezahlt“ — nicht „Status 3“":"<b>Plain words</b>“open” and “paid” — not “status 3”","<b>14+ Jahre</b>Embedded-Software, die im Fahrzeug laufen muss":"<b>14+ years</b>Embedded software that has to run inside a vehicle","<b>Fachgebiet</b>Abgasnachbehandlung und Diagnose, Serienentwicklung":"<b>Field</b>Exhaust aftertreatment and diagnostics, series development","<b>Zuletzt</b>Product Owner — Anforderungen, Termine, Abnahme":"<b>Most recently</b>Product owner — requirements, deadlines, sign-off","<b>Ausbildung</b>M.Eng. Electronic Systems Engineering":"<b>Education</b>M.Eng. Electronic Systems Engineering","Kontakt":"Contact","Erzählen Sie mir, was heute von Hand läuft.":"Tell me what still runs by hand.","Zwei Sätze genügen: welcher Schritt jede Woche Zeit frisst und wie er heute erledigt wird. Ich antworte innerhalb von zwei Tagen — und sage auch, wenn ein Werkzeug von der Stange besser passt als etwas Gebautes.":"Two sentences will do: which step eats time every week, and how it gets done today. I reply within two days — and I will say so if something off the shelf suits you better than something built.","Antwort in zwei Tagen":"Reply within two days","Kein Vertrieb, kein Newsletter":"No sales calls, no newsletter","Erstgespräch kostet nichts":"First conversation is free","Tippen – oder die Kugel ziehen":"Tap — or drag the bead","© 2026 Werkbank Unverricht · Maik Unverricht":"© 2026 Werkbank Unverricht · Maik Unverricht","<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Datenschutz</a>":"<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Privacy</a> <span style=\"opacity:.6\">(German)</span>"},"dock":{"Start":"Start","Werkzeuge":"Tools","Person":"Person","Kontakt":"Contact"},"lang":"de"}</script>
+<script id="i18n" type="application/json">{"text":{"Werkbank Unverricht · Anwendungen auf Maß":"Werkbank Unverricht · Software made to measure","Werkzeuge, die <em>zeigen</em>,":"Tools that <em>show</em>","was im Betrieb läuft.":"what the business is doing.","Welcher Auftrag wo steht, wo die Zeit hingeht, welche Rechnung noch offen ist. Die Werkbank baut sechs Bücher, die ineinandergreifen — im Browser, nichts zu installieren, die Daten bleiben im Betrieb.":"Where each job stands, where the hours go, which invoice is still unpaid. Werkbank builds six books that interlock — in the browser, nothing to install, and the data stays with the business.","<b>Seit drei Jahren</b> entsteht hier maßgeschneiderte Software für kleine Unternehmen — damit Arbeitsschritte sichtbar und ausführbar werden und der Betrieb sich besser organisieren kann.":"<b>For three years</b> tailor-made software for small companies has been built here — so their working steps become visible and workable and the business can organise itself better.","Im Einsatz unter anderem bei":"In use at, among others","Die Werkzeuge ansehen":"See the tools","Kontakt aufnehmen":"Get in touch","Nachricht schreiben":"Write a message","Nach rechts ziehen":"Slide to the right","Die Werkzeuge":"The tools","Sechs Bücher, die voneinander wissen":"Six books that know about each other","Jedes läuft für sich und ist für sich zu gebrauchen. Zusammen tragen sie einen Auftrag von der ersten Zusage bis zum abgelegten Beleg — was einmal erfasst ist, tippt niemand ein zweites Mal.":"Each one works on its own and is useful on its own. Together they carry a job from the first commitment to the filed receipt — whatever is entered once is never typed again.","Tippen Sie auf ein Buch, um zu sehen, wie es arbeitet. Jedes lässt sich auch gleich öffnen und ausprobieren.":"Tap a book to see how it works. Each one can also be opened and tried out right away.","Wie es arbeitet":"How it works","Trägt weiter an":"Hands on to","Und von dort zurück ins":"And from there back into the","Darunter liegt, was alle sechs brauchen: <strong>Kunden und Stammdaten</strong>. Kein eigenes Werkzeug, sondern der Boden — einmal gepflegt, überall dieselbe Anschrift, derselbe Stundensatz.":"Underneath sits what all six need: <strong>customers and master data</strong>. Not a tool of its own but the floor — maintained once, the same address and the same hourly rate everywhere.","Wer, was, zu welchem Satz":"Who, what, at what rate","Auftraggeber, Aufträge und Konditionen an einem Ort — alle anderen bedienen sich hier.":"Clients, jobs and terms in one place — everything else draws on this.","Ohne eine gepflegte Grundlage steht jede Rechnung auf Zuruf: Welcher Stundensatz galt noch mal? War die Anfahrt vereinbart? Das Auftragsbuch hält fest, was gilt — und alle anderen Bücher lesen dort nach.":"Without a kept foundation every invoice rests on hearsay: what was the rate again? Was travel included? The order book records what was agreed — and every other book reads it from there.","Auftraggeber anlegen":"Add the client","Name, Anschrift, Ansprechpartner. Einmal, nicht in jedem Dokument neu.":"Name, address, contact. Once, not again in every document.","Auftrag und Konditionen":"Job and terms","Was vereinbart ist: Satz, Pauschale, Fahrtkosten, Zahlungsziel.":"What was agreed: rate, flat fee, travel, payment terms.","Zeit und Geld kommen dazu":"Time and money join in","Was die anderen Bücher melden, steht am Auftrag: gebuchte Stunden, abgerechnete Beträge.":"What the other books report shows up on the job: hours booked, amounts invoiced.","<b>Was dabei herauskommt:</b> eine Grundlage, die stimmt — und an der man am Jahresende sieht, welcher Auftraggeber sich wirklich gelohnt hat.":"<b>What comes out of it:</b> a foundation that holds — and one that shows at year end which client was actually worth it.","Auftragsbuch öffnen":"Open the order book","Wo die Zeit hingeht":"Where the hours go","Arbeitszeiten stempeln, Kunden und Projekten zuordnen, auswerten.":"Clock working hours, assign them to clients and projects, evaluate.","Zwölf Minuten Auskunft am Telefon, danach gleich weiter. Abends weiß niemand mehr, ob es zehn waren oder zwanzig — und zu welchem Auftrag sie gehörten. Was nicht festgehalten wird, wird nicht bezahlt.":"Twelve minutes of advice on the phone, then straight on. By the evening nobody knows whether it was ten or twenty — or which job they belonged to. What is not recorded does not get paid.","Ein Griff, mehr nicht":"One move, no more","Anfangen, aufhören. Sekundengenau, auch für den Anruf zwischendurch.":"Start, stop. To the second, even for the call in between.","Auf Kunde und Auftrag buchen":"Book it to client and job","Die Buchung findet ihren Platz — Tätigkeit dazu, fertig.":"The entry finds its place — add the activity, done.","Woche und Stundenkonto":"Week and hour account","Was zusammenkam, was offen ist, was schon abgerechnet wurde.":"What added up, what is open, what has already been invoiced.","<b>Was dabei herauskommt:</b> ein Stundenkonto, dem man glauben kann — und eine Rechnung, die nicht geschätzt ist.":"<b>What comes out of it:</b> an hour account you can trust — and an invoice that is not an estimate.","Stempeluhr öffnen":"Open the time clock","Wo jeder Auftrag steht":"Where each job stands","Prozessschritt, verbrauchte Zeit und Budget je Auftrag — mit To-dos, Meilensteinen und Zeitstrahl.":"Stage, hours used and budget per job — with to-dos, milestones and a timeline.","„Wie weit sind wir denn?“ ist die Frage, die am häufigsten gestellt und am schlechtesten beantwortet wird. Hier ist der Auftrag ein Ding, das sichtbar durch seine Zustände wandert — kein Statusfeld in einem Formular.":"“How far along are we?” is the question asked most often and answered worst. Here the job is a thing that visibly travels through its states — not a status field in a form.","Der Schritt wandert":"The stage moves","Angefragt, zugesagt, in Arbeit, abgenommen — man sieht es, statt es zu lesen.":"Enquired, agreed, in progress, signed off — you see it instead of reading it.","To-dos und Meilensteine":"To-dos and milestones","Was noch zu tun ist, und wann es spätestens stehen muss.":"What is left to do, and when it has to stand at the latest.","Budget gegen Zeit":"Budget against hours","Was veranschlagt war, was verbraucht ist — nebeneinander, nicht in zwei Dateien.":"What was quoted, what has been used — side by side, not in two files.","<b>Was dabei herauskommt:</b> eine ehrliche Antwort auf die Frage nach dem Stand — und die Nachkalkulation gleich mit.":"<b>What comes out of it:</b> an honest answer about where things stand — and the margin calculation along with it.","Auftragsstatus öffnen":"Open the job status","Was wann fällig ist":"What is due when","Termine, Fristen und Meilensteine je Auftrag auf einem Zeitstrahl — mit Export in den eigenen Kalender.":"Appointments, deadlines and milestones per job on one timeline — with export to your own calendar.","Fristen stehen selten dort, wo man sie sucht: eine im Kalender, eine im Vertrag, eine im Kopf. Das Terminbuch legt sie an den Auftrag, zu dem sie gehören, und holt sich die Meilensteine aus dem Auftragsstatus dazu.":"Deadlines are rarely where you look for them: one in the calendar, one in the contract, one in your head. The appointment book puts them on the job they belong to and pulls in the milestones from the job status.","Termin anlegen":"Add an appointment","Eigene Termine und Wiedervorlagen, direkt am Auftrag.":"Your own dates and follow-ups, right on the job.","Fristen laufen mit":"Deadlines come along","Was im Auftragsstatus als Meilenstein steht, erscheint hier von selbst.":"Whatever stands as a milestone in the job status appears here by itself.","In den eigenen Kalender":"Into your own calendar","Als ICS heraus — der Termin steht da, wo man ohnehin hinschaut.":"Out as ICS — the date sits where you look anyway.","<b>Was dabei herauskommt:</b> ein Zeitstrahl je Auftrag, auf dem nichts mehr hinten runterfällt.":"<b>What comes out of it:</b> a timeline per job where nothing slips off the back any more.","Terminbuch öffnen":"Open the appointment book","Vom Stundenkonto zum Geld":"From hours to money","Rechnung aus gebuchter Zeit: Entwurf, Festschreibung, offene Posten — als Druck oder als E-Rechnung.":"Invoice from booked hours: draft, commit, unpaid items — as print or as an e-invoice.","Die Rechnung ist der Punkt, an dem sich entscheidet, ob die Arbeit bezahlt wird. Hier wird sie nicht getippt, sondern erzeugt — aus dem, was die Stempeluhr gebucht und das Auftragsbuch vereinbart hat.":"The invoice is where it is decided whether the work gets paid. Here it is not typed but generated — from what the time clock booked and the order book agreed.","Entwurf aus gebuchter Zeit":"Draft from booked hours","Positionen, Satz, Steuer — aus den Buchungen zusammengestellt.":"Line items, rate, tax — assembled from the entries.","Festschreiben":"Commit it","Nummer vergeben, nicht mehr änderbar. Was raus ist, ist raus.":"Number assigned, no longer editable. What is out is out.","Offene Posten":"Unpaid items","Wer hat bezahlt, wer nicht, seit wann — die Frage, die über die Liquidität entscheidet.":"Who has paid, who has not, since when — the question that decides cash flow.","<b>Was dabei herauskommt:</b> eine Rechnung zum Drucken oder als Factur-X — und die Stempeluhr weiß danach, was bereits abgerechnet ist.":"<b>What comes out of it:</b> an invoice to print or as Factur-X — and afterwards the time clock knows what has already been billed.","Rechnungsbuch öffnen":"Open the invoice book","Was reinkommt, nicht nur was rausgeht":"What comes in, not only what goes out","Eingangsbelege sammeln, auswerten und nach Rubrik ablegen — mit offenen Rechnungen und Steuerpaket.":"Collect incoming receipts, evaluate them and file them by category — with unpaid bills and a tax bundle.","Ohne die Ausgaben gibt es keine ehrliche Nachkalkulation — und am Jahresende keinen ruhigen Abend. Das Belegbuch nimmt den Beleg an, wenn er anfällt, und sortiert ihn dorthin, wo ihn der Steuerberater sucht.":"Without the costs there is no honest margin — and no quiet evening at year end. The receipt book takes the receipt when it arrives and files it where the accountant will look for it.","Hineinwerfen":"Drop it in","Foto, PDF, Papier — der Beleg landet sofort im Buch, nicht im Schuhkarton.":"Photo, PDF, paper — the receipt lands in the book at once, not in a shoebox.","Rubrik und Zahlstatus":"Category and payment","Wohin er gehört und ob er schon bezahlt ist — in der Sprache der Steuererklärung.":"Where it belongs and whether it is paid — in the language of the tax return.","Steuerpaket fürs Jahr":"Tax bundle for the year","Alles beisammen, nach Rubrik geordnet, zur Übergabe fertig.":"All together, sorted by category, ready to hand over.","<b>Was dabei herauskommt:</b> eine Ablage, in der nichts mehr gesucht wird — und ein Jahresabschluss, der an einem Nachmittag übergeben ist.":"<b>What comes out of it:</b> a filing system where nothing is searched for any more — and a year end handed over in a single afternoon.","Belegbuch öffnen":"Open the receipt book","Wer dahinter steht":"Who stands behind it","Eine Person, kein Investor":"One person, no investors","Inhaber · Entwicklung":"Owner · Development","Die Werkbank ist ein Einmannbetrieb: wer das Gespräch führt, baut auch das Werkzeug. Kein Vertrieb dazwischen, kein Team, das weitergibt — und niemand, der am Telefon erst nachfragen muss, wie die Anwendung innen aussieht.":"Werkbank is a one-man business: whoever has the conversation also builds the tool. No sales desk in between, no team passing things along — and nobody on the phone who first has to ask how the application works inside.","Was hier gebaut wird, muss funktionieren, nicht wachsen. Es gibt keinen Plan, der Zehntausend Kunden braucht, damit die Rechnung aufgeht — deshalb darf ein Werkzeug auch klein bleiben, wenn es für seine Aufgabe reicht.":"What gets built here has to work, not scale. There is no plan that needs ten thousand customers to add up — which is why a tool may stay small when small is enough for its job.","Woran sich jedes Werkzeug hält":"What every tool sticks to","Woher das kommt":"Where this comes from","<b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld":"<b>Visible</b>A job is a thing you can see — not a status field","<b>Anfassbar</b>Ziehen und schieben statt Eingabemaske":"<b>Hands-on</b>Drag and move instead of filling in a form","<b>Sofort</b>Jede Änderung zeigt gleich ihre Folge":"<b>Immediate</b>Every change shows its effect right away","<b>Klartext</b>„offen“ und „bezahlt“ — nicht „Status 3“":"<b>Plain words</b>“open” and “paid” — not “status 3”","<b>14+ Jahre</b>Embedded-Software, die im Fahrzeug laufen muss":"<b>14+ years</b>Embedded software that has to run inside a vehicle","<b>Fachgebiet</b>Abgasnachbehandlung und Diagnose, Serienentwicklung":"<b>Field</b>Exhaust aftertreatment and diagnostics, series development","<b>Zuletzt</b>Product Owner — Anforderungen, Termine, Abnahme":"<b>Most recently</b>Product owner — requirements, deadlines, sign-off","<b>Ausbildung</b>M.Eng. Electronic Systems Engineering":"<b>Education</b>M.Eng. Electronic Systems Engineering","E-Mail":"Email","Was heute von Hand läuft":"What still runs by hand","Absenden":"Send","Zuklappen":"Close","Solange kein Dienst dahinter hängt, öffnet Absenden das E-Mail-Programm mit dem fertigen Text. Mehr in der <a href=\"datenschutz.html\">Datenschutzerklärung</a>.":"Until a service sits behind this, Send opens your mail program with the message ready. More in the <a href=\"datenschutz.html\">privacy policy</a>.","Kontakt":"Contact","Erzählen Sie mir, was heute von Hand läuft.":"Tell me what still runs by hand.","Zwei Sätze genügen: welcher Schritt jede Woche Zeit frisst und wie er heute erledigt wird. Ich antworte innerhalb von zwei Tagen — und sage auch, wenn ein Werkzeug von der Stange besser passt als etwas Gebautes.":"Two sentences will do: which step eats time every week, and how it gets done today. I reply within two days — and I will say so if something off the shelf suits you better than something built.","Antwort in zwei Tagen":"Reply within two days","Kein Vertrieb, kein Newsletter":"No sales calls, no newsletter","Erstgespräch kostet nichts":"First conversation is free","Tippen – oder die Kugel ziehen":"Tap — or drag the bead","© 2026 Werkbank Unverricht · Maik Unverricht":"© 2026 Werkbank Unverricht · Maik Unverricht","<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Datenschutz</a>":"<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Privacy</a> <span style=\"opacity:.6\">(German)</span>"},"dock":{"Start":"Start","Werkzeuge":"Tools","Person":"Person","Kontakt":"Contact"},"lang":"de"}</script>
 <!--/I18N-->
 <script>
 /* ================================================================
@@ -1848,12 +1855,13 @@ function Sprache(){
   var D=JSON.parse(node.textContent);
   var AUSWAHL=[
     /* Kopf */     'h1 .line span','.hero-sub','.record p','.refs-label',
+                   '.knopf-haupt .lt','.knopf-neben',
     /* Gerüst */   '.eyebrow','h2','.sec-note','.regal-hinweis',
     /* Regal */    '.pw-wer i','.pw-satz','.pw-mehr .lt','.pw-lage',
                    '.pw-weg b','.pw-weg p','.pw-ergebnis','.pw-weiter .lt','.pw-oeffnen .lt',
-    /* Person */   '.col h3','.chip span',
+    /* Person */   '.wer-name span','.wer-satz','.col h3','.chip span',
     /* Kontakt */  '.contact-meta span','.slide-label .lt','.cta-hint','.cta-mail',
-                   '.paper label','.send','.fold','.form-note',
+                   '.paper label','.send .lt','.fold','.form-note',
     /* Fuss */     'footer span','.dock-hint'
   ].join(',');
   var jetzt=D.lang||'de';
@@ -2079,7 +2087,7 @@ function Aussehen(){
 function Einblenden(){
   var K=WB.einblenden;
   if(reduce || !('IntersectionObserver' in window)) return;
-  var ziele=$$('#produkte h2, #produkte .sec-note, .pw, #person h2, .saeulen .col');
+  var ziele=$$('#produkte h2, #produkte .sec-note, .pw, #person h2, #person .vor, .saeulen .col');
   var unten=ziele.filter(function(el){
     return el.getBoundingClientRect().top > innerHeight*K.abBildhoehe;
   });
