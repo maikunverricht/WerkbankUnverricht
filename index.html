@@ -42,6 +42,7 @@
     --text-3:#6B7683;
     /* Glas: Füllung, Rand, Schatten */
     --glass:rgba(16,22,31,.55);
+    --glass-2:rgba(255,255,255,.045);
     --glass-edge:rgba(255,255,255,.10);
     --glass-active:rgba(255,255,255,.09);
     --shadow:0 18px 46px -22px rgba(0,0,0,.75);
@@ -93,12 +94,19 @@
     --wb-portraet:    336px;                   /* Porträt höchstens so breit */
     --wb-merkmal:     304px;                   /* Karten neben dem Porträt */
 
+    /* -------- Flächen und Rundungen -------- */
+    --blatt:      rgba(255,255,255,.035);  /* Karten: ruhiges Blatt, keine Glasplatte */
+    --bild-grund: rgba(255,255,255,.022);  /* Fläche hinter den kleinen Zeichnungen */
+    --wb-rund:        18px;   /* Karten im Regal */
+    --wb-rund-klein:  14px;   /* kleine Karten */
+
     /* -------- Glas und Zeiten -------- */
     --wb-glas:        15px;   /* wie stark Glasflächen den Grund verwischen */
     --wb-saettigung:  1.35;   /* wie kräftig die Farbe dahinter bleibt */
     --wb-t-kurz:      .25s;   /* Knöpfe, Verlinkungen */
     --wb-t-mittel:    .45s;   /* Farbwechsel, aktive Zustände */
     --wb-t-aussehen:  .35s;   /* Umschalten hell/dunkel */
+    --wb-t-auf:       .62s;   /* Aufklappen einer Produktgeschichte */
   }
   /* ---------- Helles Aussehen: Milchglas auf kühlem Papierweiß ---------- */
   html[data-theme="light"]{
@@ -111,6 +119,7 @@
     --text-2:#4A5563;
     --text-3:#7A8493;
     --glass:rgba(255,255,255,.62);
+    --glass-2:rgba(255,255,255,.55);
     --glass-edge:rgba(255,255,255,.85);
     --glass-active:rgba(17,28,44,.07);
     --shadow:0 20px 44px -24px rgba(20,36,60,.38);
@@ -133,6 +142,7 @@
     --blob-1:#9DD3DA; --blob-2:#AEC3E6; --blob-3:#E8D2A6;
     --blob-a:.5; --blob-a3:.42;
     --paper:#FFFFFF; --paper-2:#EEF0F4; --paper-edge:rgba(17,28,44,.12); --paper-ink:#111923;
+    --blatt:#FFFFFF; --bild-grund:rgba(17,28,44,.028);
   }
   /* Grundstellung: ohne das hängt die Seite außerhalb des Artifact-Rahmens
      acht Pixel schief und lässt sich quer schieben. */
@@ -196,429 +206,147 @@
   .fact b{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
   .fact span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
 
-  /* ---------- Der Ablauf: das Scrollen zeichnet ihn, Bild für Bild ---------- */
-  .flow{position:relative;height:var(--wb-strecke);margin-top:30px;}
-  .flow.short{height:var(--wb-strecke-kurz);}
-  .flow-stage{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
-    justify-content:center;padding-block:var(--wb-buehne-oben) var(--wb-buehne-unten);}
-  /* Hintergrund 1: die Zeitachse zieht vorbei — daran sieht man, dass gescrollt wird */
-  /* Achse und Farbfeld laufen über die volle Breite und verlieren sich nach
-     außen — sonst schneidet der Textrand sie hart ab. */
-  .ticks{position:absolute;left:calc(50% - 50vw);width:100vw;
-    top:-9%;bottom:-9%;z-index:0;pointer-events:none;
-    background-image:
-      repeating-linear-gradient(90deg,var(--tick-1) 0 1px,transparent 1px 240px),
-      repeating-linear-gradient(90deg,var(--tick-2) 0 1px,transparent 1px 48px);
-    -webkit-mask-image:radial-gradient(108% 66% at 50% 47%,#000 26%,rgba(0,0,0,.55) 62%,transparent 100%);
-    mask-image:radial-gradient(108% 66% at 50% 47%,#000 26%,rgba(0,0,0,.55) 62%,transparent 100%);}
-  /* Hintergrund 2: das Farbfeld wandert mit und wechselt die Farbe */
-  .wash{position:absolute;left:calc(50% - 50vw);width:100vw;
-    top:-30%;bottom:-30%;z-index:0;pointer-events:none;filter:blur(76px);opacity:var(--wash-a);
-    -webkit-mask-image:radial-gradient(86% 72% at 50% 50%,#000 34%,transparent 100%);
-    mask-image:radial-gradient(86% 72% at 50% 50%,#000 34%,transparent 100%);}
-  .flow-rail,.fscenes{position:relative;z-index:1;}
-  .frail{position:relative;height:2px;background:var(--line);border-radius:2px;max-width:660px;}
-  .frail u{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--free);}
-  .fdots{position:absolute;inset:0;display:flex;justify-content:space-between;}
-  .fdots b{width:7px;height:7px;border-radius:50%;background:var(--line-strong);margin-top:-2.5px;
-    transition:background .45s,transform .45s;}
-  .fdots b.on{transform:scale(1.55);}
-  .fwhen{display:flex;justify-content:space-between;gap:10px;max-width:660px;margin-top:13px;
-    font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
-  .fwhen span{flex:1;transition:color .45s;}
-  .fwhen span:nth-child(2){text-align:center;}
-  .fwhen span:nth-child(3){text-align:right;}
-  .fwhen span.on{color:var(--text);}
-  .fscenes{margin-top:44px;}
-  .fs{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;
-    will-change:opacity,transform;}
-  .fs h3{margin:0 0 11px;font-family:var(--display);font-weight:700;letter-spacing:-.025em;
-    font-size:clamp(22px,3.6vw,32px);}
-  .fs .flead{margin:0 0 30px;color:var(--text-2);font-size:16px;max-width:52ch;}
-  /* 1 — die Woche */
-  .fbars{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;max-width:430px;align-items:end;height:128px;}
-  .fbar{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;}
-  .fbar u{display:block;height:0;border-radius:5px 5px 2px 2px;
-    background:linear-gradient(180deg,rgba(99,217,196,.9),rgba(99,217,196,.22));}
-  .fbar em{position:absolute;left:0;right:0;bottom:calc(100% + 8px);text-align:center;font-style:normal;
-    font-family:var(--mono);font-size:11px;color:var(--text-2);font-variant-numeric:tabular-nums;opacity:0;}
-  .fdays{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;max-width:430px;margin-top:11px;}
-  .fdays span{text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--text-3);}
-  .fs .fnote{margin:22px 0 0;max-width:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--text-3);opacity:0;}
-  .fs .fnote b{color:var(--text);font-weight:500;text-transform:none;font-variant-numeric:tabular-nums;}
-  /* 2 — die Rechnung */
-  .frows{max-width:530px;}
-  .frow{display:grid;grid-template-columns:72px 1fr 50px 92px;gap:12px;padding:9px 0;
-    border-bottom:1px solid var(--line);font-size:14.5px;color:var(--text-2);font-variant-numeric:tabular-nums;
-    opacity:0;}
-  .frow .d{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--text-3);}
-  .frow .q,.frow .s{text-align:right;}
-  .frow .s{color:var(--text);}
-  .ftot{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-top:22px;max-width:530px;opacity:0;}
-  .ftot span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
-  .ftot b{font-family:var(--display);font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;
-    font-size:clamp(26px,4.2vw,34px);}
-  .ftot i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--text-3);
-    font-variant-numeric:tabular-nums;}
-  /* 3 — der Versand */
-  .fchecks{display:grid;gap:11px;max-width:460px;}
-  .fchk{display:flex;align-items:center;gap:13px;font-size:15px;color:var(--text-2);opacity:.3;}
-  .fchk i{width:19px;height:19px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line-strong);
-    display:grid;place-items:center;}
-  .fchk svg{width:9.5px;height:9.5px;fill:none;stroke:var(--free);stroke-width:2.4;stroke-linecap:round;
-    stroke-linejoin:round;stroke-dasharray:15;stroke-dashoffset:15;}
-  .fxml{margin:26px 0 0;font-family:var(--mono);font-size:11.5px;line-height:1.8;color:var(--text-3);
-    white-space:pre;overflow-x:auto;opacity:0;}
-  .fxml b{color:var(--free);font-weight:400;}
-  .fxml u{color:var(--amber);text-decoration:none;}
-  .fs .fstamp{margin:26px 0 0;max-width:none;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--text-3);opacity:0;}
-  @media (max-width:680px){
-    :root{--wb-strecke:400vh;--wb-strecke-kurz:320vh;
-          --wb-buehne-oben:94px;--wb-buehne-unten:118px;}
-    .ticks{background-image:
-      repeating-linear-gradient(90deg,var(--tick-1) 0 1px,transparent 1px 150px),
-      repeating-linear-gradient(90deg,var(--tick-2) 0 1px,transparent 1px 30px);}
-    .fwhen{font-size:9px;letter-spacing:.08em;gap:8px;}
-    .fwhen span{min-width:0;}
-    .fscenes{margin-top:34px;}
-    .fs .flead{margin-bottom:24px;font-size:15px;}
-    .fbars,.fdays{gap:11px;}
-    .fbars{height:112px;}
-    .frow{grid-template-columns:50px 1fr 36px 74px;gap:7px;font-size:13.5px;}
-    .fxml{font-size:9.5px;}
-  }
-  /* Ohne Bewegung: die drei Momente stehen untereinander, alles sichtbar */
-  .no-pin .flow{height:auto;}
-  .no-pin .flow-stage{position:static;min-height:0;padding-block:0;}
-  .no-pin .ticks,.no-pin .wash{display:none;}
-  .no-pin .fscenes{height:auto !important;display:grid;gap:52px;}
-  .no-pin .fs{position:static;opacity:1;visibility:visible;transform:none;}
-  .no-pin .fbar u{height:var(--h);}
-  .no-pin .fbar em,.no-pin .fnote,.no-pin .frow,.no-pin .ftot,.no-pin .fchk,
-  .no-pin .fxml,.no-pin .fstamp{opacity:1;transform:none;}
-  .no-pin .fchk i{border-color:var(--free);background:rgba(99,217,196,.14);}
-  .no-pin .fchk svg{stroke-dashoffset:0;}
-
-  /* ---------- Stichtag: dieselbe Zeitskala wie beim Werkzeug ---------- */
-  .fs .fmeta{display:flex;align-items:center;gap:14px;margin:0 0 16px;}
-  .fpill{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
-    padding:4px 10px;border-radius:100px;white-space:nowrap;}
-  .fpill.gilt{background:rgba(99,217,196,.14);color:var(--free);}
-  .fpill.kommt{background:rgba(232,100,110,.16);color:#E8646E;}
-  .fdate{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);}
-  .fs .fyear{margin:0 0 8px;font-family:var(--display);font-weight:700;letter-spacing:-.045em;line-height:.92;
-    font-size:clamp(66px,13vw,132px);color:transparent;opacity:0;
-    -webkit-text-stroke:1.5px var(--stroke);}
-  .fs .fleft{margin:22px 0 0;max-width:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--text-3);opacity:0;}
-  .fs .fleft b{color:var(--text);font-weight:500;text-transform:none;}
-  @media (max-width:680px){
-    .fs .fyear{-webkit-text-stroke-width:1.2px;}
-    .fmeta{gap:10px;flex-wrap:wrap;}
-  }
-  .no-pin .fs .fyear,.no-pin .fs .fleft{opacity:1;}
-
-  /* ---------- Bilder zur Problem-Szene ----------
-     Drei kleine Zeichnungen, die dasselbe tun wie der Rest der Seite:
-     sie hängen an der Scrollposition und zeigen, was passiert. */
-  .flow.soft .ticks{opacity:.4;}
-  .pz{opacity:0;}
-  .no-pin .pz{opacity:1 !important;transform:none !important;}
-  .no-pin .hb{width:var(--w) !important;}
-
-  /* 1 — der Tag auf einer Schiene */
-  .day{max-width:520px;}
-  .day-rail{position:relative;height:46px;}
-  .day-rail::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line-strong);}
-  .blk{position:absolute;top:calc(50% - 12px);left:var(--a);width:var(--w);height:24px;border-radius:6px;
-    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);
-    display:grid;place-items:center;overflow:hidden;}
-  html[data-theme="light"] .blk{background:rgba(17,28,44,.08);border-color:rgba(17,28,44,.18);}
-  .blk b{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.1em;
-    text-transform:uppercase;color:var(--text-2);white-space:nowrap;}
-  .sliver{position:absolute;top:calc(50% - 16px);left:var(--a);width:5px;height:32px;}
-  .sliver i,.sliver u{position:absolute;inset:0;border-radius:3px;}
-  .sliver i{background:var(--over);box-shadow:0 0 13px -1px var(--over);}
-  .sliver u{border:1px dashed rgba(238,142,106,.55);}
-  html[data-theme="light"] .sliver u{border-color:rgba(210,112,74,.6);}
-  .day-hours{display:flex;justify-content:space-between;margin-top:6px;
-    font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--text-3);}
-
-  /* 2 — der Stapel, der nicht zusammenpasst */
-  .scraps{position:relative;height:184px;max-width:520px;}
-  .scrap{position:absolute;left:var(--x);top:var(--y);transform:rotate(var(--r));}
-  .scrap b{display:block;border-radius:10px;padding:9px 13px;font-weight:400;font-size:13px;line-height:1.35;
-    background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg);
-    color:var(--text-2);white-space:nowrap;
-    backdrop-filter:blur(13px) saturate(1.25);-webkit-backdrop-filter:blur(13px) saturate(1.25);}
-  .scrap b em{display:block;font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--text-3);margin-bottom:3px;}
-  .sum{display:flex;align-items:center;gap:12px;margin-top:16px;}
-  .sum i{font-style:normal;font-family:var(--display);font-size:26px;font-weight:700;color:var(--text-3);}
-  .sum span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--red-ink);}
-
-  /* 3 — geleistet gegen abgerechnet */
-  .gap2{display:grid;gap:13px;max-width:480px;}
-  .hrow{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:13px;}
-  .hrow > span{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;
-    color:var(--text-3);text-align:right;}
-  .htrack{position:relative;height:17px;border-radius:9px;overflow:hidden;
-    background:rgba(255,255,255,.06);}
-  html[data-theme="light"] .htrack{background:rgba(17,28,44,.06);}
-  .hb{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;
-    background:linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,.14));}
-  html[data-theme="light"] .hb{background:linear-gradient(90deg,rgba(17,28,44,.34),rgba(17,28,44,.14));}
-  .hrow.done .hb,html[data-theme="light"] .hrow.done .hb{
-    background:linear-gradient(90deg,rgba(99,217,196,.85),rgba(99,217,196,.4));}
-  html[data-theme="light"] .hrow.done .hb{background:linear-gradient(90deg,rgba(47,168,148,.8),rgba(47,168,148,.35));}
-  .gapfill{position:absolute;left:74%;right:0;top:0;bottom:0;
-    background:repeating-linear-gradient(115deg,rgba(232,100,110,.6) 0 3px,transparent 3px 7px);
-    border-left:1px solid rgba(232,100,110,.55);}
-  .miss{display:flex;align-items:center;gap:10px;margin:2px 0 0 109px !important;max-width:none !important;
-    font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--red-ink);}
-  .miss u{flex:0 0 auto;width:26px;height:8px;border-radius:3px;text-decoration:none;
-    background:repeating-linear-gradient(115deg,rgba(232,100,110,.6) 0 3px,transparent 3px 7px);
-    border:1px solid rgba(232,100,110,.45);}
-  .calc{margin:24px 0 0 !important;max-width:none !important;font-family:var(--mono);font-size:13px;
-    letter-spacing:.02em;color:var(--text-2);}
-  .calc b{font-family:var(--display);font-size:clamp(22px,3.6vw,30px);font-weight:700;letter-spacing:-.025em;
-    color:var(--text);font-variant-numeric:tabular-nums;display:block;margin-top:7px;}
-  .pic-l{margin:14px 0 0 !important;max-width:none !important;font-family:var(--mono);font-size:10px;
-    letter-spacing:.13em;text-transform:uppercase;color:var(--text-3);}
-  @media (max-width:680px){
-    .scraps{height:206px;}
-    .scrap b{font-size:12px;padding:8px 10px;}
-    .hrow{grid-template-columns:74px 1fr;gap:9px;}
-    .miss{margin-left:83px;}
-    .blk b{font-size:7.5px;letter-spacing:.06em;}
-  }
-
-  /* ---------- Was nach dem Versand kommt — ohne Kästen ---------- */
-  .fns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px 36px;margin-top:22px;}
-  .fn{border-top:1px solid var(--line);padding-top:16px;}
-  .fn h3{margin:0 0 7px;font-size:16px;font-weight:600;letter-spacing:-.01em;}
-  .fn p{margin:0;color:var(--text-2);font-size:14px;}
-
-  /* ---------- Werkzeugkasten: der gläserne Koffer im Ring ----------
-     Vier Klötzchen laufen auf einer liegenden Ellipse um den Koffer.
-     Das Scrollen dreht den Ring; wer vorn steht, wird groß, öffnet seine
-     Beschreibung und lässt sein Fach im Koffer aufleuchten. */
-  .ringwrap{position:relative;height:var(--wb-strecke-ring);margin-top:30px;}
-  .ring-stage{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;
-    flex-direction:column;justify-content:center;
-    padding-block:var(--wb-buehne-oben) var(--wb-buehne-unten);}
-  .ring-scene{position:relative;width:100%;max-width:780px;margin:0 auto;
-    height:var(--wb-ring-hoehe);}
-  .ring-orbit{position:absolute;inset:0;pointer-events:none;overflow:visible;}
-  .ring-orbit .back{fill:none;stroke:var(--line-strong);stroke-width:1.3;stroke-dasharray:5 8;}
-  .ring-orbit .front{fill:none;stroke:var(--line-strong);stroke-width:1.6;}
-  .ring-glow{position:absolute;left:50%;top:44%;width:min(66%,470px);aspect-ratio:1.5/1;
-    transform:translate(-50%,-50%);border-radius:50%;filter:blur(40px);pointer-events:none;
-    background:radial-gradient(closest-side,rgba(242,179,61,.20),transparent 74%);
-    transition:background .5s ease;}
-
-  /* Der Koffer: durchsichtig, vier Fächer, Griff und zwei Schlösser */
-  .case{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:50;
-    width:var(--wb-koffer);pointer-events:none;}
-  .case-handle{display:block;width:44%;height:20px;margin:0 auto -1px;
-    border:3px solid rgba(255,255,255,.34);border-bottom:0;border-radius:11px 11px 0 0;}
-  html[data-theme="light"] .case-handle{border-color:rgba(17,28,44,.26);}
-  .case-body{position:relative;border-radius:14px;padding:13px;aspect-ratio:1/.9;
-    border:1.5px solid rgba(255,255,255,.3);
-    background:linear-gradient(150deg,rgba(175,201,232,.16),rgba(127,168,204,.05) 46%,rgba(234,242,255,.12));
-    backdrop-filter:blur(3px) saturate(1.15);-webkit-backdrop-filter:blur(3px) saturate(1.15);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -10px 22px rgba(255,255,255,.07),
-      0 20px 40px -20px rgba(0,0,0,.6);}
-  html[data-theme="light"] .case-body{border-color:rgba(255,255,255,.95);
-    background:linear-gradient(150deg,rgba(255,255,255,.7),rgba(206,224,245,.34) 48%,rgba(255,255,255,.62));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 34px -20px rgba(20,36,60,.4);}
-  .case-body::before{/* Deckelfuge */
-    content:"";position:absolute;left:0;right:0;top:27%;height:1px;background:rgba(255,255,255,.28);}
-  html[data-theme="light"] .case-body::before{background:rgba(17,28,44,.14);}
-  .case-body::after{/* Glanz über der Ecke */
-    content:"";position:absolute;left:0;top:0;width:76%;height:62%;border-radius:14px 0 60% 0;
-    background:linear-gradient(135deg,rgba(255,255,255,.26),transparent 62%);pointer-events:none;}
-  .clasp{position:absolute;top:calc(27% - 6px);width:15px;height:11px;border-radius:3px;
-    border:1.4px solid rgba(255,255,255,.38);}
-  html[data-theme="light"] .clasp{border-color:rgba(17,28,44,.2);}
-  .clasp.l{left:22%;} .clasp.r{right:22%;}
-  .slots{display:grid;grid-template-columns:1fr 1fr;gap:9px;height:100%;padding-top:14%;}
-  .slot{border-radius:9px;border:1.3px dashed rgba(255,255,255,.2);
-    background:rgba(255,255,255,.03);transition:none;}
-  html[data-theme="light"] .slot{border-color:rgba(17,28,44,.16);background:rgba(17,28,44,.025);}
-
-  /* Die Klötzchen */
-  .brick{position:absolute;left:0;top:0;width:var(--wb-klotz);aspect-ratio:1/1;
-    border-radius:clamp(14px,2vw,19px);display:grid;place-items:center;text-align:center;
-    padding:6px 5px;will-change:transform,opacity;
-    background:linear-gradient(158deg,var(--c1),var(--c2));
-    box-shadow:0 10px 22px -10px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14) inset,
-      0 -9px 16px rgba(0,0,0,.20) inset,0 7px 12px rgba(255,255,255,.16) inset;}
-  .brick::after{content:"";position:absolute;left:8%;top:6%;width:58%;height:40%;border-radius:50%;
-    background:linear-gradient(160deg,rgba(255,255,255,.46),rgba(255,255,255,0) 72%);pointer-events:none;}
-  .brick .bk{position:relative;z-index:1;display:grid;gap:4px;place-items:center;color:#fff;}
-  .brick svg{width:clamp(18px,2.6vw,23px);height:clamp(18px,2.6vw,23px);fill:none;stroke:currentColor;
-    stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-  .brick b{font-size:clamp(9px,1.3vw,10.5px);font-weight:600;line-height:1.18;letter-spacing:-.005em;
-    text-shadow:0 1px 2px rgba(0,0,0,.28);}
-
-  /* Die Beschreibung, die vorn aufklappt */
-  .ring-panels{position:relative;width:100%;max-width:560px;margin:clamp(10px,2vw,22px) auto 0;}
-  .rp{position:absolute;left:0;right:0;top:0;opacity:0;visibility:hidden;text-align:center;
-    will-change:opacity,transform;}
-  .rp-state{margin:0 0 9px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--text-3);display:inline-flex;align-items:center;gap:7px;}
-  .rp-state i{width:6px;height:6px;border-radius:50%;background:var(--bc);}
-  .rp h3{margin:0 0 8px;font-family:var(--display);font-weight:700;letter-spacing:-.025em;
-    font-size:clamp(21px,3.4vw,30px);}
-  .rp p{margin:0 auto;color:var(--text-2);font-size:15.5px;max-width:46ch;}
-  .rp-chip{display:none;}
-
-  .ring-when{display:flex;justify-content:space-between;gap:8px;width:100%;margin:13px 0 0;
-    font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
-  .ring-when span{flex:1;text-align:center;transition:color .45s;}
-  .ring-when span:first-child{text-align:left;}
-  .ring-when span:last-child{text-align:right;}
-  .ring-when span.on{color:var(--text);}
-  .ring-rail{width:100%;max-width:660px;margin:clamp(22px,3.4vw,38px) auto 0;}
-  @media (max-width:680px){
-    :root{--wb-strecke-ring:380vh;}
-    .ring-when{font-size:8px;letter-spacing:.02em;gap:6px;}
-    .ring-when span{flex:0 1 auto;white-space:nowrap;}
-    .rp p{font-size:14.5px;}
-  }
-  /* Ohne Bewegung: der Koffer steht still, die vier stehen darunter */
-  .no-pin .ringwrap{height:auto;}
-  .no-pin .ring-stage{position:static;min-height:0;padding-block:0;}
-  .no-pin .ring-scene,.no-pin .ring-rail,.no-pin .ring-when{display:none;}
-  .no-pin .ring-panels{max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));
-    gap:22px;margin-top:8px;}
-  .no-pin .rp{position:static;opacity:1;visibility:visible;transform:none;text-align:left;}
-  .no-pin .rp p{margin:0;}
-  .no-pin .rp-chip{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#fff;
-    margin-bottom:12px;background:linear-gradient(158deg,var(--c1),var(--c2));}
-  .no-pin .rp-chip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
-    stroke-linecap:round;stroke-linejoin:round;}
-
-  /* ---------- Person ---------- */
-  .who p{margin:0 0 16px;color:var(--text-2);max-width:58ch;}
-  .who p strong{color:var(--text);font-weight:600;}
-
-  /* Die Bühne: das Foto steht frei in der Mitte, links wofür ich stehe,
-     rechts woher das kommt. Keine Kästen um den Menschen herum. */
-  .stage{position:relative;margin-top:clamp(38px,6vw,64px);
-    display:grid;grid-template-columns:1fr minmax(230px,var(--wb-portraet)) 1fr;
-    gap:clamp(8px,2vw,26px);align-items:center;}
-  .halo{position:absolute;left:50%;top:44%;width:min(720px,104%);aspect-ratio:1.25/1;
-    transform:translate(-50%,-50%);z-index:0;pointer-events:none;border-radius:50%;filter:blur(46px);
-    background:radial-gradient(closest-side,rgba(242,179,61,.16),rgba(99,217,196,.10) 52%,transparent 76%);}
-  /* Im hellen Aussehen steht ein weißes Hemd auf hellem Grund — hinter der
-     Person liegt deshalb ein etwas kräftigeres, kühles Feld, damit die
-     Silhouette eine Kante bekommt. */
-  html[data-theme="light"] .halo{filter:blur(52px);
-    background:radial-gradient(closest-side,rgba(126,152,186,.34),rgba(224,162,31,.16) 46%,
+  /* ---------- Die Vorstellung im Kopf ----------
+     Gesicht und Name zuerst. Das Foto steht links, der Text daneben;
+     auf schmalen Geräten rückt das Foto nach oben und wird kleiner. */
+  .vor{display:grid;grid-template-columns:minmax(200px,var(--wb-portraet)) 1fr;
+    gap:clamp(20px,4vw,52px);align-items:center;}
+  .vor-bild{position:relative;justify-self:center;width:100%;}
+  .vor-schein{position:absolute;left:50%;top:48%;width:150%;aspect-ratio:1.1/1;
+    transform:translate(-50%,-50%);border-radius:50%;filter:blur(46px);pointer-events:none;
+    background:radial-gradient(closest-side,rgba(242,179,61,.17),rgba(99,217,196,.10) 52%,transparent 76%);}
+  html[data-theme="light"] .vor-schein{filter:blur(52px);
+    background:radial-gradient(closest-side,rgba(126,152,186,.34),rgba(224,162,31,.15) 46%,
       rgba(47,168,148,.10) 66%,transparent 80%);}
-  .portrait{position:relative;z-index:1;justify-self:center;width:100%;align-self:end;}
-  .portrait img{display:block;width:100%;height:auto;
+  .vor-bild img{position:relative;display:block;width:100%;height:auto;
     filter:drop-shadow(0 30px 44px rgba(0,0,0,.46)) saturate(.98) contrast(1.02);
-    /* Der Fuß läuft in die Seite aus, statt abgeschnitten dazustehen */
-    -webkit-mask-image:linear-gradient(to top,transparent 0,#000 15%);
-            mask-image:linear-gradient(to top,transparent 0,#000 15%);}
-  html[data-theme="light"] .portrait img{filter:drop-shadow(0 26px 40px rgba(20,36,60,.22)) contrast(1.01);}
-  .portrait .ph{position:absolute;inset:0;display:grid;place-items:center;
-    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);
-    text-align:center;padding:0 16px;}
+    -webkit-mask-image:linear-gradient(to top,transparent 0,#000 14%);
+            mask-image:linear-gradient(to top,transparent 0,#000 14%);}
+  html[data-theme="light"] .vor-bild img{filter:drop-shadow(0 26px 40px rgba(20,36,60,.22)) contrast(1.01);}
+  .vor-text .eyebrow{margin-bottom:16px;}
+  .vor-text h1{font-size:clamp(34px,5.6vw,66px);}
+  .vor-text .hero-sub{margin-top:22px;}
+  .record{margin-top:clamp(24px,3vw,34px);padding-top:clamp(20px,2.4vw,26px);
+    border-top:1px solid var(--line);}
+  .record p{margin:0;color:var(--text-2);font-size:15px;max-width:60ch;}
+  .record p b{color:var(--text);font-weight:600;}
+  .refs{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;margin-top:14px;
+    font-size:13.5px;color:var(--text-2);}
+  .refs-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--text-3);}
+  .refs .sep{color:var(--text-3);}
+  @media (max-width:820px){
+    .vor{grid-template-columns:1fr;gap:12px;}
+    .vor-bild{order:-1;max-width:188px;}
+    .vor-schein{top:40%;width:190%;}
+    .vor-text .eyebrow{margin-bottom:12px;}
+  }
 
-  .col{position:relative;z-index:2;display:grid;gap:clamp(9px,1.5vw,15px);align-content:center;}
-  .col > h3{margin:0 0 2px;font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.2em;
+  /* ---------- Das Regal: sechs Bücher, jedes mit seiner Geschichte ----------
+     Die Karte ist ein ruhiges Blatt, kein Instrument. Antippen klappt die
+     Geschichte an Ort und Stelle auf; die Farbe am Rand zeigt, welches Buch
+     gerade spricht. */
+  .regal-hinweis{margin:14px 0 0;font-size:14px;color:var(--text-3);max-width:58ch;}
+  .regal{list-style:none;margin:clamp(26px,3.6vw,40px) 0 0;padding:0;display:grid;
+    gap:clamp(10px,1.4vw,14px);counter-reset:none;}
+  .pw{position:relative;scroll-margin-top:76px;scroll-margin-bottom:112px;border:1px solid var(--line);border-radius:var(--wb-rund);
+    background:var(--blatt);overflow:hidden;
+    transition:border-color var(--wb-t-mittel) ease,box-shadow var(--wb-t-mittel) ease;}
+  .pw::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);
+    opacity:.55;transition:opacity var(--wb-t-mittel) ease;}
+  .pw.auf{border-color:var(--line-strong);box-shadow:var(--shadow-lg);}
+  .pw.auf::before{opacity:1;}
+  .pw h3{margin:0;font-size:inherit;font-weight:inherit;letter-spacing:normal;}
+
+  .pw-kopf{display:grid;width:100%;text-align:left;cursor:pointer;background:none;border:0;
+    font:inherit;color:inherit;padding:clamp(16px,2.2vw,22px) clamp(16px,2.4vw,26px);
+    padding-left:clamp(22px,3vw,34px);
+    grid-template-columns:auto minmax(190px,1fr) 2fr auto;gap:clamp(12px,2vw,26px);align-items:center;}
+  .pw-kopf:focus-visible{outline:2px solid var(--acc);outline-offset:-4px;border-radius:var(--wb-rund);}
+  .pw-nr{font-family:var(--mono);font-size:12px;color:var(--text-3);font-variant-numeric:tabular-nums;}
+  .pw-wer b{display:block;font-family:var(--display);font-size:clamp(17px,2.2vw,21px);font-weight:700;
+    letter-spacing:-.02em;}
+  .pw-wer i{display:block;font-style:normal;font-size:13px;color:var(--c);margin-top:3px;
+    filter:saturate(.85);}
+  html[data-theme="light"] .pw-wer i{filter:saturate(1.3) brightness(.78);}
+  .pw-satz{font-size:14.5px;color:var(--text-2);line-height:1.5;}
+  .pw-mehr{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;
+    font-size:13px;color:var(--text-3);transition:color var(--wb-t-kurz) ease;}
+  .pw-kopf:hover .pw-mehr{color:var(--text);}
+  .pw-mehr svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;
+    transition:transform var(--wb-t-mittel) cubic-bezier(.2,.8,.3,1);}
+  .pw.auf .pw-mehr svg{transform:rotate(180deg);}
+
+  .pw-story{display:grid;grid-template-rows:0fr;
+    transition:grid-template-rows var(--wb-t-auf) cubic-bezier(.2,.8,.3,1);}
+  .pw.auf .pw-story{grid-template-rows:1fr;}
+  /* Der Einzug steht am Umschlag, damit Text, Bilder und Fuß auf einer
+     Linie stehen — die Kinder bringen keinen eigenen mit. */
+  .pw-in{overflow:hidden;min-height:0;
+    padding-inline:clamp(22px,3vw,34px) clamp(16px,2.4vw,26px);}
+  .pw-lage{margin:0 0 clamp(20px,2.6vw,28px);color:var(--text-2);font-size:15.5px;max-width:64ch;
+    line-height:1.6;}
+
+  .pw-weg{list-style:none;margin:0;padding:0;display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(214px,1fr));gap:clamp(14px,2vw,22px);}
+  .pw-weg > li{opacity:0;transform:translateY(10px);}
+  .pw.auf .pw-weg > li{opacity:1;transform:none;
+    transition:opacity .5s ease var(--d,0ms),transform .5s cubic-bezier(.2,.8,.3,1) var(--d,0ms);}
+  .pw-weg b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em;margin-top:13px;}
+  .pw-weg p{margin:5px 0 0;font-size:13.5px;color:var(--text-2);line-height:1.5;}
+  .pw-bild{display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);
+    background:var(--bild-grund);padding:12px 14px;}
+  .pw-bild svg{display:block;width:min(100%,196px);height:auto;}
+  .pw-bild .l{fill:none;stroke:var(--text-3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .pw-bild .f{fill:none;stroke:var(--c);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
+  .pw-bild rect.f,.pw-bild circle.f{fill:var(--c);stroke:none;}
+  .pw-bild .o{opacity:.45;}
+
+  .pw-fuss{margin-top:clamp(22px,2.8vw,30px);padding-bottom:clamp(20px,2.6vw,26px);
+    display:grid;gap:14px;}
+  .pw-ergebnis{margin:0;font-size:14.5px;color:var(--text-2);line-height:1.55;max-width:66ch;}
+  .pw-ergebnis b{color:var(--text);font-weight:600;}
+  .pw-weiter{margin:0;font-size:13.5px;color:var(--text-3);display:flex;align-items:center;gap:8px;
+    flex-wrap:wrap;}
+  .pw-weiter::after{content:"→";color:var(--c);order:1;}
+  .pw-weiter b{order:2;color:var(--text-2);font-weight:600;}
+  .pw-oeffnen{justify-self:start;display:inline-flex;align-items:center;gap:10px;
+    padding:11px 18px;border-radius:100px;font-size:14.5px;font-weight:600;
+    background:var(--c);color:#13171D;
+    transition:transform var(--wb-t-kurz) ease,box-shadow var(--wb-t-kurz) ease;}
+  .pw-oeffnen:hover{transform:translateY(-1px);box-shadow:0 10px 24px -12px var(--c);}
+  .pw-oeffnen:focus-visible{outline:2px solid var(--text);outline-offset:3px;}
+  .pw-oeffnen svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .regal-fuss{margin-top:clamp(26px,3vw,36px);}
+
+  @media (max-width:820px){
+    .pw-kopf{grid-template-columns:auto 1fr;gap:4px 13px;align-items:start;}
+    .pw-nr{grid-row:1;padding-top:4px;}
+    .pw-wer{grid-row:1;}
+    .pw-satz{grid-column:2;font-size:13.5px;margin-top:2px;}
+    .pw-mehr{grid-column:2;margin-top:9px;font-size:12.5px;}
+  }
+
+  /* ---------- Wofür ich stehe, woher das kommt ---------- */
+  .saeulen{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,42px);
+    margin-top:clamp(28px,3.6vw,42px);align-items:start;}
+  .col{display:grid;gap:clamp(9px,1.4vw,13px);align-content:start;}
+  .col > h3{margin:0 0 4px;font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.2em;
     text-transform:uppercase;color:var(--text-3);}
-  .col.l{justify-items:end;}
-  .col.l > h3{text-align:right;}
-  /* Leichter Versatz, damit die Karten der Silhouette folgen statt zu blocken */
-  .col.l .chip:nth-of-type(2){transform:translateX(9%);}
-  .col.l .chip:nth-of-type(3){transform:translateX(11%);}
-  .col.r .chip:nth-of-type(2){transform:translateX(-9%);}
-  .col.r .chip:nth-of-type(3){transform:translateX(-11%);}
-
-  .chip{display:flex;align-items:center;gap:11px;width:max-content;max-width:min(100%,var(--wb-merkmal));
-    padding:10px 14px 10px 11px;border-radius:14px;
-    background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg);
-    backdrop-filter:blur(var(--wb-glas)) saturate(var(--wb-saettigung));
-    -webkit-backdrop-filter:blur(var(--wb-glas)) saturate(var(--wb-saettigung));}
+  .chip{display:flex;align-items:center;gap:12px;padding:12px 15px 12px 12px;
+    border-radius:var(--wb-rund-klein);background:var(--blatt);border:1px solid var(--line);}
   .chip i{width:30px;height:30px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
     background:var(--amber-soft);color:var(--acc);}
   .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;
     stroke-linecap:round;stroke-linejoin:round;}
   .chip b{display:block;font-family:var(--mono);font-size:9px;font-weight:400;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--text-3);margin-bottom:2px;}
-  .chip span{display:block;font-size:13.5px;line-height:1.3;letter-spacing:-.005em;color:var(--text);}
-
-  @media (max-width:860px){
-    .stage{grid-template-columns:1fr;gap:20px;}
-    .portrait{order:-1;max-width:210px;margin:0 auto;}
-    .halo{top:22%;width:min(520px,100%);}
-    .col{grid-template-columns:repeat(auto-fit,minmax(154px,1fr));align-items:start;}
-    .col > h3{grid-column:1/-1;margin-bottom:0;}
-    .col.l{justify-items:stretch;}
-    .col.l > h3{text-align:left;}
-    .col .chip{width:auto;transform:none !important;padding:9px 11px;gap:9px;}
-    .chip i{width:26px;height:26px;border-radius:8px;}
-    .chip svg{width:14px;height:14px;}
-    .chip span{font-size:12.5px;}
+    text-transform:uppercase;color:var(--text-3);margin-bottom:3px;}
+  .chip span{display:block;font-size:14px;line-height:1.35;letter-spacing:-.005em;color:var(--text);}
+  @media (max-width:760px){
+    .saeulen{grid-template-columns:1fr;gap:26px;}
   }
-
-  /* ---------- Der Bogen: die Werkzeuge liegen aufgefächert ---------- */
-  .arc{position:relative;margin-top:clamp(52px,8vw,92px);}
-  .arc-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;flex-wrap:wrap;}
-  .arc-head p{margin:0;color:var(--text-2);font-size:15px;max-width:52ch;}
-  .arc-count{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
-    color:var(--text-3);white-space:nowrap;}
-  .arc-view{position:relative;margin-inline:calc(50% - 50vw);}
-  .arc-track{--cw:var(--wb-karte);
-    display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;
-    scroll-snap-type:x mandatory;scroll-behavior:smooth;
-    padding:56px calc(50vw - var(--cw)/2) 44px;
-    scrollbar-width:none;-ms-overflow-style:none;cursor:grab;}
-  .arc-track::-webkit-scrollbar{display:none;}
-  .arc-track.is-drag{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none;}
-  .arc-track:focus-visible{outline:2px solid var(--acc);outline-offset:-6px;border-radius:20px;}
-  .pc{flex:0 0 var(--cw);scroll-snap-align:center;position:relative;
-    display:flex;flex-direction:column;min-height:214px;
-    border-radius:17px;padding:17px 17px 15px;border:1px solid var(--line);
-    background:var(--glass);box-shadow:var(--shadow-lg);
-    backdrop-filter:blur(15px) saturate(1.3);-webkit-backdrop-filter:blur(15px) saturate(1.3);
-    transform-origin:50% 190%;will-change:transform,opacity;user-select:none;-webkit-user-select:none;
-    transition:border-color .35s ease,box-shadow .35s ease;}
-  .pc.is-front{border-color:var(--glass-edge);
-    box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.05),0 14px 40px -18px var(--acc);}
-  html[data-theme="light"] .pc.is-front{box-shadow:var(--shadow-lg),0 14px 36px -20px var(--acc);}
-  .pc .no{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--text-3);}
-  .pc h4{margin:9px 0 0;font-family:var(--display);font-size:17.5px;font-weight:700;letter-spacing:-.02em;}
-  .pc p{margin:7px 0 0;color:var(--text-2);font-size:13.5px;line-height:1.5;}
-  .pc .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:14px;}
-  .pc .tags span{font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;
-    color:var(--text-3);border:1px solid var(--line);border-radius:100px;padding:3px 8px;}
-  .arc-rail{position:relative;height:2px;border-radius:2px;background:var(--line);
-    max-width:min(340px,70%);margin:6px auto 0;}
-  .arc-thumb{position:absolute;top:-1px;bottom:-1px;left:0;width:26%;border-radius:2px;
-    background:var(--acc);transition:background .45s ease;}
-  .arc-nav{position:absolute;top:calc(50% - 6px);z-index:3;width:38px;height:38px;border-radius:50%;
-    display:grid;place-items:center;cursor:pointer;color:var(--text-2);
-    background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--shadow-lg);
-    backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
-    transform:translateY(-50%);transition:color .25s,opacity .25s;}
-  .arc-nav:hover{color:var(--text);}
-  .arc-nav:focus-visible{outline:2px solid var(--acc);outline-offset:3px;}
-  .arc-nav[disabled]{opacity:.28;pointer-events:none;}
-  .arc-nav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;
-    stroke-linecap:round;stroke-linejoin:round;}
-  .arc-nav.prev{left:max(14px,calc(50vw - 520px));}
-  .arc-nav.next{right:max(14px,calc(50vw - 520px));}
-  @media (pointer:coarse),(max-width:760px){ .arc-nav{display:none;} }
-  @media (max-width:680px){ .arc-track{padding-top:34px;padding-bottom:34px;} }
-
   /* ---------- Kontakt ---------- */
   .contact{border:1px solid var(--line);border-radius:20px;padding:clamp(26px,5vw,48px);margin-top:30px;
     background:linear-gradient(150deg,rgba(242,179,61,.07),rgba(99,217,196,.05) 60%,rgba(255,255,255,.02));}
@@ -646,7 +374,6 @@
   html[data-theme="light"] .portrait{border-color:var(--glass-edge);}
   html[data-theme="light"] .portrait img{filter:saturate(.98) contrast(1.01);}
   html[data-theme="light"] .frow .s,html[data-theme="light"] .ftot b{color:var(--text);}
-  html[data-theme="light"] .thread-piece{box-shadow:0 0 14px -3px var(--acc);}
   html[data-theme="light"] .wipe{mix-blend-mode:multiply;}
   html[data-theme="light"] .fchk i{border-color:var(--line-strong);}
 
@@ -749,8 +476,12 @@
   /* ---------- Marke, Sprache ---------- */
 
   /* ---------- Intro: Kugel umkreist das U und fällt hinein ---------- */
+  /* Notbremse: falls das Skript hängt oder die Bilder nicht laufen,
+     räumt sich das Intro nach neun Sekunden von allein aus dem Weg. */
+  @keyframes intro-notaus{to{opacity:0;visibility:hidden;}}
   .intro{position:fixed;inset:0;z-index:60;background:var(--void);display:grid;place-items:center;
-    padding:24px;transition:opacity .42s ease;}
+    padding:24px;transition:opacity .42s ease;
+    animation:intro-notaus .4s linear 9s forwards;}
   .intro.out{opacity:0;pointer-events:none;}
   .intro.fly{background:transparent;pointer-events:none;transition:background .45s ease;}
   .intro-svg{width:min(78vw,620px);height:auto;}
@@ -786,17 +517,6 @@
   .lang a[aria-current="true"]{background:var(--glass-active);color:var(--text);}
   @media (max-width:760px){ .brandbar .mark span{display:none;} .brandbar{left:16px;} }
 
-  /* ---------- Der rote Faden: das Werkstück wandert ---------- */
-  .thread{position:fixed;left:26px;top:0;bottom:0;width:150px;z-index:17;pointer-events:none;display:none;}
-  .thread-line{position:absolute;left:8px;top:14vh;bottom:14vh;width:1px;
-    background:linear-gradient(180deg,transparent,var(--line) 12%,var(--line) 88%,transparent);}
-  .thread-piece{position:absolute;left:0;width:17px;height:17px;border-radius:4px;
-    background:var(--acc);box-shadow:0 0 18px -2px var(--acc);transition:background .45s,box-shadow .45s;
-    transform:translateY(-50%) rotate(45deg);}
-  .thread-label{position:absolute;left:30px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--text-2);transform:translateY(-50%);white-space:nowrap;
-    transition:opacity .3s;}
-  @media (min-width:1180px){ .thread{display:block;} }
 
   /* ---------- Dock ---------- */
   .dock{position:fixed;z-index:20;left:50%;bottom:16px;transform:translateX(-50%);
@@ -848,64 +568,35 @@
     *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
     .reveal-ready{opacity:1;transform:none;}
   }
-
-/* ═══════════════════════════════════════════════════════════════
-   WERKBANK — kanonischer Token-Satz, Stand 19.09.2026
-   Eine Quelle für Auftritt und Werkzeuge. Die Aliase am Ende halten
-   die gewachsenen Namen am Leben, bis alles die kanonischen benutzt.
-   ═══════════════════════════════════════════════════════════════ */
-:root{
-  /* Schrift */
-  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
-  --body:"Archivo","Helvetica Neue",Arial,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
-  /* Flächen und Schrift */
-  --void:#06090E;
-  --text:#EDF0F3; --text-2:#9BA6B2; --text-3:#6B7683;
-  --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.17);
-  --glass:rgba(16,22,31,.55);          /* Glas mit Blur dahinter */
-  --film:rgba(255,255,255,.045);       /* heller Schleier auf Glas */
-  --surface:rgba(12,17,24,.86);        /* deckende Fläche: Dialog, Tafel */
-  --shadow:0 18px 46px -22px rgba(0,0,0,.75);
-  /* Akzente */
-  --amber:#F2B33D; --amber-soft:rgba(242,179,61,.14);
-  --free:#63D9C4; --free-ink:#63D9C4;
-  --over:#EE8E6A; --red-ink:#E8646E;
-  --ink:#12171F;                       /* Schrift auf Bernstein */
-  --em-1:#F2B33D; --em-2:#F7D68C; --em-3:#63D9C4;
-  /* Bewegung */
-  --t-s:.25s; --t-m:.45s; --t-lang:.8s;
-  --kurve:cubic-bezier(.2,.8,.2,1);      /* die Handschrift des Hauses */
-  --t-kurz:var(--t-s); --t-aussehen:.35s;
-  /* Aliase auf die gewachsenen Namen */
-  --teal:var(--free); --accent:var(--amber); --accent2:var(--free);
-  --acc-brand:var(--amber);
-  --txt:var(--text); --muted:var(--text-2); --muted-2:var(--text-3);
-  --panel:var(--glass); --panel2:var(--film); --glass-2:var(--surface);
-  --ok:var(--free-ink); --bad:var(--red-ink); --danger:var(--red-ink);
-  --off:var(--text-3); --on-accent:var(--ink);
-}
-html[data-theme="light"]{
-  --void:#EEF1F6;
-  --text:#111923; --text-2:#4A5563; --text-3:#7A8493;
-  --line:rgba(17,28,44,.10); --line-strong:rgba(17,28,44,.20);
-  --glass:rgba(255,255,255,.62);
-  --film:rgba(255,255,255,.55);
-  --surface:rgba(250,251,253,.92);
-  --shadow:0 20px 44px -24px rgba(20,36,60,.38);
-  --amber:#E0A21F; --amber-soft:rgba(224,162,31,.16);
-  --free:#2FA894; --free-ink:#17806D;
-  --over:#D2704A; --red-ink:#C6404E;
-  --em-1:#B8791A; --em-2:#8E7A26; --em-3:#14796A;
-}
-
-/* Dekoration kostet am Telefon am meisten und bringt dort am wenigsten:
-   Farbfelder stehen still, Weichzeichner kleiner, Schimmer aus. */
-@media (max-width:820px),(pointer:coarse){
-  .blob{animation:none!important;filter:blur(48px)}
-  .slide-label{animation:none!important}
-}
 </style>
+
+<noscript><style>
+  /* ================================================================
+     OHNE SKRIPT
+     Wird die Seite ohne JavaScript geöffnet — in einer Vorschau, hinter
+     einer strengen Sicherheitsregel, mit abgeschaltetem Skript —, dann
+     gibt es kein Intro, keine Leiste und keine Szenen, die am Scrollen
+     hängen. Dieser Block stellt denselben ruhigen Zustand her, den auch
+     „Bewegung reduzieren" zeigt: alles steht untereinander und ist da.
+     Inhaltlich dieselben Regeln wie die .no-pin-Regeln oben — wer dort
+     etwas ändert, ändert es hier mit.
+     ================================================================ */
+  .intro{display:none !important;}
+  .brandbar{opacity:1 !important;}
+  .topveil{opacity:1;visibility:visible;}
+  .dock{display:none !important;}
+  body.locked{overflow:visible;}
+
+  /* Ohne Skript klappt nichts auf — also steht jede Geschichte offen da */
+  .pw-story{grid-template-rows:1fr !important;}
+  .pw-weg > li{opacity:1 !important;transform:none !important;}
+  .pw-mehr{display:none !important;}
+  .pw::before{opacity:1;}
+
+  /* Der Schieber braucht das Skript — ohne ihn bleibt die Adresse */
+  .unlock,.cta-hint{display:none !important;}
+  .cta-mail{font-size:15px;}
+</style></noscript>
 
 <script>
   /* Vor dem ersten Bild: gespeicherte Wahl, sonst die Einstellung des Geräts. */
@@ -1001,19 +692,36 @@ html[data-theme="light"]{
 </div>
 <div class="grain" aria-hidden="true"></div>
 
-<div class="thread" id="thread" aria-hidden="true">
-  <div class="thread-line"></div>
-  <div class="thread-piece" id="piece"></div>
-  <div class="thread-label" id="pieceLabel">Zettel</div>
-</div>
 
 <div class="page">
 
   <section class="hero" id="start">
-    <h1>
-      <span class="line"><span>Prozesse <em>sichtbar</em> machen.</span></span>
-    </h1>
-    <p class="hero-sub">Wo bleibt die Zeit, welcher Auftrag hat sich gelohnt, welche Rechnung ist noch offen? Kleine Betriebe brauchen dafür kein großes System — sondern ein Werkzeug, das genau den eigenen Ablauf abbildet. Im Browser, ohne Installation.</p>
+    <div class="vor">
+      <div class="vor-bild">
+        <span class="vor-schein" aria-hidden="true"></span>
+        <picture>
+          <source srcset="portrait-cut.webp" type="image/webp">
+          <img src="portrait-cut.png" width="677" height="913" loading="eager" decoding="async" alt="Maik Unverricht">
+        </picture>
+      </div>
+
+      <div class="vor-text">
+        <p class="eyebrow">Werkbank Unverricht</p>
+        <h1>
+          <span class="line"><span>Ich bin <em>Maik Unverricht</em>.</span></span>
+        </h1>
+        <p class="hero-sub">Ich baue Werkzeuge für kleine Betriebe — damit man sieht, was gerade läuft: welcher Auftrag wo steht, wo die Zeit hingeht, welche Rechnung noch offen ist. Alles im Browser, nichts zu installieren, die Daten bleiben im Betrieb.</p>
+
+        <div class="record">
+          <p><b>Seit drei Jahren</b> baue ich maßgeschneiderte Software für kleine Unternehmen — damit Arbeitsschritte sichtbar und ausführbar werden und der Betrieb sich besser organisieren kann. Davor vierzehn Jahre Software, die im Fahrzeug funktionieren muss.</p>
+          <div class="refs">
+            <span class="refs-label">Unter anderem für</span>
+            <span class="ref">yoRfit</span>
+            <span class="sep">·</span>
+            <span class="ref">Markus Lorenz Ingenieurbüro</span>
+          </div>
+        </div>
+
     <div class="cta-row">
       <div class="unlock" id="unlock">
         <div class="slide" id="slide" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
@@ -1052,420 +760,323 @@ html[data-theme="light"]{
         <a class="cta-mail" id="ctaMail" href="mailto:maik.unverricht@hotmail.de">maik.unverricht@hotmail.de</a>
       </span>
     </div>
-
-
-    <div class="record">
-      <p><b>Seit drei Jahren</b> baue ich maßgeschneiderte Software für kleine Unternehmen — damit Arbeitsschritte sichtbar und ausführbar werden und der Betrieb sich besser organisieren kann.</p>
-      <div class="refs">
-        <span class="refs-label">Unter anderem für</span>
-        <span class="ref">yoRfit</span>
-        <span class="sep">·</span>
-        <span class="ref">Markus Lorenz Ingenieurbüro</span>
-      </div>
-    </div>
-
-
-
-  </section>
-
-  <section id="problem">
-    <p class="eyebrow">Das Problem</p>
-    <h2>Was nicht festgehalten wird, wird nicht bezahlt.</h2>
-    <p class="sec-note">Bei Dienstleistern entsteht Arbeit im Vorbeigehen: ein Anruf, eine Auskunft, ein kurzer Blick in die Unterlagen. Abrechenbar ist sie trotzdem — vorausgesetzt, sie steht irgendwo.</p>
-
-    <div class="flow short soft" data-col="238,142,106|233,120,98|226,88,100">
-      <div class="flow-stage">
-        <div class="ticks" aria-hidden="true"></div>
-        <div class="wash" aria-hidden="true"></div>
-
-        <div class="flow-rail">
-          <div class="frail" aria-hidden="true">
-            <u class="ffill" style="width:0%"></u>
-            <div class="fdots"><b class="on"></b><b></b><b></b></div>
-          </div>
-          <p class="fwhen"><span class="on">Mittwoch, 9:12</span><span>Freitag, 16:30</span><span>Monatsende</span></p>
-        </div>
-
-        <div class="fscenes">
-
-          <div class="fs" data-i="0">
-            <h3 data-rise="0">Der Anruf zwischendurch</h3>
-            <p class="flead" data-rise="1">Zwölf Minuten Auskunft am Telefon, danach gleich weiter. Abends weiß niemand mehr, ob es zehn waren oder zwanzig — und zu welchem Projekt sie gehörten.</p>
-            <div class="day" aria-hidden="true">
-              <div class="day-rail">
-                <span class="blk" style="--a:2%;--w:21%"><b>Projekt A</b></span>
-                <span class="blk" style="--a:33%;--w:26%"><b>Vor Ort</b></span>
-                <span class="blk" style="--a:68%;--w:24%"><b>Projekt B</b></span>
-                <span class="sliver" style="--a:26%"><i class="pz" data-at=".08" data-gone=".52"></i><u class="pz" data-at=".56"></u></span>
-                <span class="sliver" style="--a:29.5%"><i class="pz" data-at=".14" data-gone=".56"></i><u class="pz" data-at=".60"></u></span>
-                <span class="sliver" style="--a:62%"><i class="pz" data-at=".20" data-gone=".60"></i><u class="pz" data-at=".64"></u></span>
-                <span class="sliver" style="--a:65%"><i class="pz" data-at=".26" data-gone=".64"></i><u class="pz" data-at=".68"></u></span>
-                <span class="sliver" style="--a:94%"><i class="pz" data-at=".32" data-gone=".68"></i><u class="pz" data-at=".72"></u></span>
-              </div>
-              <div class="day-hours"><span>8:00</span><span>13:00</span><span>18:00</span></div>
-            </div>
-            <p class="pic-l pz" data-at=".74">Die Blöcke stehen im Kalender. Was dazwischen liegt, nirgends.</p>
-          </div>
-
-          <div class="fs" data-i="1">
-            <h3 data-rise="0">Der Stapel wächst</h3>
-            <p class="flead" data-rise="1">Zettel, Kalendereinträge, Notizen in drei Programmen. Nichts davon ist falsch. Zusammen ergibt es trotzdem keine Rechnung.</p>
-            <div class="scraps" aria-hidden="true">
-              <span class="scrap" style="--x:0;--y:0;--r:-3.5deg">
-                <b class="pz" data-at=".04" data-up="1"><em>Zettel</em>Meier angerufen — 15 min?</b></span>
-              <span class="scrap" style="--x:38%;--y:44px;--r:2.5deg">
-                <b class="pz" data-at=".16" data-up="1"><em>Kalender</em>Do 14:00 vor Ort · Fahrt?</b></span>
-              <span class="scrap" style="--x:6%;--y:90px;--r:1.5deg">
-                <b class="pz" data-at=".28" data-up="1"><em>Chat</em>„kurz reingeschaut, 10 min"</b></span>
-              <span class="scrap" style="--x:48%;--y:128px;--r:-2deg">
-                <b class="pz" data-at=".40" data-up="1"><em>Notizbuch</em>3 × Auskunft, Dienstag</b></span>
-            </div>
-            <p class="sum pz" data-at=".62"><i>Σ</i><span>vier Quellen, keine Summe</span></p>
-          </div>
-
-          <div class="fs" data-i="2">
-            <h3 data-rise="0">Großzügig geschätzt</h3>
-            <p class="flead" data-rise="1">Wer nicht genau erfasst, rundet im Zweifel nach unten. Über ein Jahr summiert sich daraus mehr, als die meisten vermuten.</p>
-            <div class="gap2" aria-hidden="true">
-              <div class="hrow"><span>geleistet</span><div class="htrack"><u class="hb" style="--w:100%"></u></div></div>
-              <div class="hrow done"><span>abgerechnet</span><div class="htrack"><u class="hb" style="--w:74%"></u><i class="gapfill pz" data-at=".44"></i></div></div>
-              <p class="miss pz" data-at=".46"><u></u>nicht erfasst</p>
-            </div>
-            <p class="calc pz" data-at=".54"><span class="calc-l">20 min am Tag &nbsp;·&nbsp; 220 Tage &nbsp;·&nbsp; 85 € die Stunde</span>
-              <b><span class="cnum" data-to="6200">6.200</span> <span class="calc-u">€ im Jahr</span></b></p>
-            <p class="pic-l pz" data-at=".80">Beispielrechnung mit runden Zahlen — keine Statistik.</p>
-          </div>
-        </div>
       </div>
     </div>
   </section>
 
+  <section id="produkte">
+    <p class="eyebrow">Die Werkzeuge</p>
+    <h2>Sechs Bücher, die voneinander wissen</h2>
+    <p class="sec-note">Jedes läuft für sich und ist für sich zu gebrauchen. Zusammen tragen sie einen Auftrag von der ersten Zusage bis zum abgelegten Beleg — was einmal erfasst ist, tippt niemand ein zweites Mal.</p>
+    <p class="regal-hinweis">Tippen Sie auf ein Buch, um zu sehen, wie es arbeitet. Jedes lässt sich auch gleich öffnen und ausprobieren.</p>
 
-  <section id="werkzeug">
-    <p class="eyebrow">Das erste Werkzeug</p>
-    <h2>Zeit, Rechnung, E-Rechnung — mehr nicht.</h2>
-    <p class="sec-note">Bewusst klein gehalten. Ein Werkzeug, das eine Sache vollständig erledigt, ist mehr wert als eine Plattform, die zehn Dinge halb kann.</p>
-    <p class="sec-note" style="margin-top:14px">Drei Momente, ein Ablauf: während der Arbeit, am Ende der Woche, Minuten später. Was im ersten steht, trägt die beiden anderen.</p>
-    <div class="flow" data-col="99,217,196|242,179,61|111,182,232">
-      <div class="flow-stage">
-        <div class="ticks" aria-hidden="true"></div>
-        <div class="wash" aria-hidden="true"></div>
+    <ol class="regal">
 
-        <div class="flow-rail">
-          <div class="frail" aria-hidden="true">
-            <u class="ffill" style="width:0%"></u>
-            <div class="fdots"><b class="on"></b><b></b><b></b></div>
+      <li class="pw" style="--c:#F2B33D;--c-weich:rgba(242,179,61,.14)">
+        <h3><button class="pw-kopf" type="button" aria-expanded="false" aria-controls="st-auftragsbuch">
+          <span class="pw-nr">01</span>
+          <span class="pw-wer"><b>Auftragsbuch</b><i>Wer, was, zu welchem Satz</i></span>
+          <span class="pw-satz">Auftraggeber, Aufträge und Konditionen an einem Ort — alle anderen bedienen sich hier.</span>
+          <span class="pw-mehr"><span class="lt">Wie es arbeitet</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button></h3>
+        <div class="pw-story" id="st-auftragsbuch" role="region" aria-label="Auftragsbuch">
+          <div class="pw-in">
+            <p class="pw-lage">Ohne eine gepflegte Grundlage steht jede Rechnung auf Zuruf: Welcher Stundensatz galt noch mal? War die Anfahrt vereinbart? Das Auftragsbuch hält fest, was gilt — und alle anderen Bücher lesen dort nach.</p>
+            <ol class="pw-weg">
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="14" y="12" width="92" height="48" rx="6"/>
+                <circle class="f" cx="34" cy="31" r="8"/>
+                <path class="l" d="M52 27h40M52 36h26"/><path class="l o" d="M22 50h76"/></svg></span>
+                <b>Auftraggeber anlegen</b><p>Name, Anschrift, Ansprechpartner. Einmal, nicht in jedem Dokument neu.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="14" y="12" width="92" height="48" rx="6"/>
+                <path class="l" d="M26 26h38M26 36h30M26 46h22"/>
+                <rect class="f" x="74" y="22" width="24" height="14" rx="4"/>
+                <path class="l o" d="M74 46h24"/></svg></span>
+                <b>Auftrag und Konditionen</b><p>Was vereinbart ist: Satz, Pauschale, Fahrtkosten, Zahlungsziel.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="10" y="14" width="56" height="44" rx="6"/>
+                <path class="l" d="M20 28h32M20 38h22"/>
+                <path class="l o" d="M70 36h12"/>
+                <rect class="f" x="86" y="20" width="7" height="32" rx="3"/>
+                <rect class="f" x="97" y="30" width="7" height="22" rx="3"/></svg></span>
+                <b>Zeit und Geld kommen dazu</b><p>Was die anderen Bücher melden, steht am Auftrag: gebuchte Stunden, abgerechnete Beträge.</p></li>
+            </ol>
+            <div class="pw-fuss">
+              <p class="pw-ergebnis"><b>Was dabei herauskommt:</b> eine Grundlage, die stimmt — und an der man am Jahresende sieht, welcher Auftraggeber sich wirklich gelohnt hat.</p>
+              <p class="pw-weiter"><span class="lt">Trägt weiter an</span> <b>Stempeluhr</b></p>
+              <a class="pw-oeffnen" href="https://maikunverricht.github.io/Auftragsbuch/" target="_blank" rel="noopener">
+                <span class="lt">Auftragsbuch öffnen</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M18 14v5a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19V8.8A1.8 1.8 0 0 1 5.8 7H11"/></svg></a>
+            </div>
           </div>
-          <p class="fwhen"><span class="on">Während der Arbeit</span><span>Am Ende der Woche</span><span>Minuten später</span></p>
         </div>
+      </li>
 
-        <div class="fscenes">
-
-          <div class="fs" data-i="0">
-            <h3>Die Zeit läuft mit</h3>
-            <p class="flead">Jeder Anruf, jede Fahrt, jeder Handgriff — gebucht auf Projekt und Tätigkeit, sekundengenau. Ein Griff aufs Telefon, mehr ist es nicht.</p>
-            <div class="fbars">
-            <div class="fbar" style="--h:65.0%;--d:0.00s"><em>6,5 h</em><u></u></div>
-            <div class="fbar" style="--h:80.0%;--d:0.08s"><em>8 h</em><u></u></div>
-            <div class="fbar" style="--h:42.5%;--d:0.16s"><em>4,25 h</em><u></u></div>
-            <div class="fbar" style="--h:75.0%;--d:0.24s"><em>7,5 h</em><u></u></div>
-            <div class="fbar" style="--h:30.0%;--d:0.32s"><em>3 h</em><u></u></div>
+      <li class="pw" style="--c:#63D9C4;--c-weich:rgba(99,217,196,.14)">
+        <h3><button class="pw-kopf" type="button" aria-expanded="false" aria-controls="st-stempeluhr">
+          <span class="pw-nr">02</span>
+          <span class="pw-wer"><b>Stempeluhr</b><i>Wo die Zeit hingeht</i></span>
+          <span class="pw-satz">Arbeitszeiten stempeln, Kunden und Projekten zuordnen, auswerten.</span>
+          <span class="pw-mehr"><span class="lt">Wie es arbeitet</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button></h3>
+        <div class="pw-story" id="st-stempeluhr" role="region" aria-label="Stempeluhr">
+          <div class="pw-in">
+            <p class="pw-lage">Zwölf Minuten Auskunft am Telefon, danach gleich weiter. Abends weiß niemand mehr, ob es zehn waren oder zwanzig — und zu welchem Auftrag sie gehörten. Was nicht festgehalten wird, wird nicht bezahlt.</p>
+            <ol class="pw-weg">
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <circle class="l" cx="60" cy="40" r="20"/>
+                <path class="f" d="M60 28v12l8 6"/>
+                <path class="l" d="M53 15h14M60 15v5"/>
+                <path class="l o" d="M83 25l5-5"/></svg></span>
+                <b>Ein Griff, mehr nicht</b><p>Anfangen, aufhören. Sekundengenau, auch für den Anruf zwischendurch.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="f" x="16" y="18" width="34" height="16" rx="4"/>
+                <path class="l o" d="M54 26h12m0 0-4-4m4 4-4 4"/>
+                <rect class="l" x="70" y="12" width="36" height="12" rx="4"/>
+                <rect class="l" x="70" y="30" width="36" height="12" rx="4"/>
+                <path class="l" d="M16 50h90"/></svg></span>
+                <b>Auf Kunde und Auftrag buchen</b><p>Die Buchung findet ihren Platz — Tätigkeit dazu, fertig.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="f" x="16" y="30" width="11" height="26" rx="3"/>
+                <rect class="f" x="32" y="20" width="11" height="36" rx="3"/>
+                <rect class="f" x="48" y="38" width="11" height="18" rx="3"/>
+                <rect class="f" x="64" y="24" width="11" height="32" rx="3"/>
+                <path class="l" d="M12 56h96"/>
+                <path class="l o" d="M86 36h20M86 44h14"/></svg></span>
+                <b>Woche und Stundenkonto</b><p>Was zusammenkam, was offen ist, was schon abgerechnet wurde.</p></li>
+            </ol>
+            <div class="pw-fuss">
+              <p class="pw-ergebnis"><b>Was dabei herauskommt:</b> ein Stundenkonto, dem man glauben kann — und eine Rechnung, die nicht geschätzt ist.</p>
+              <p class="pw-weiter"><span class="lt">Trägt weiter an</span> <b>Rechnungsbuch</b></p>
+              <a class="pw-oeffnen" href="https://maikunverricht.github.io/Stempeluhr/" target="_blank" rel="noopener">
+                <span class="lt">Stempeluhr öffnen</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M18 14v5a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19V8.8A1.8 1.8 0 0 1 5.8 7H11"/></svg></a>
             </div>
-            <div class="fdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span></div>
-            <p class="fnote">Woche 38 · erfasst <b>29,25 h</b></p>
           </div>
-
-          <div class="fs" data-i="1">
-            <h3>Aus Stunden wird die Rechnung</h3>
-            <p class="flead">Positionen, Steuer, Nummernkreis — nichts davon wird ein zweites Mal getippt. Was erfasst wurde, steht da.</p>
-            <div class="frows">
-            <div class="frow" style="--d:0.00s"><span class="d">14.09.</span><span>Beratung</span><span class="q">6,5</span><span class="s">552,50 €</span></div>
-            <div class="frow" style="--d:0.07s"><span class="d">15.09.</span><span>Umsetzung</span><span class="q">8</span><span class="s">680,00 €</span></div>
-            <div class="frow" style="--d:0.14s"><span class="d">16.09.</span><span>Beratung</span><span class="q">4,25</span><span class="s">361,25 €</span></div>
-            <div class="frow" style="--d:0.21s"><span class="d">17.09.</span><span>Umsetzung</span><span class="q">7,5</span><span class="s">637,50 €</span></div>
-            <div class="frow" style="--d:0.28s"><span class="d">18.09.</span><span>Abstimmung</span><span class="q">3</span><span class="s">255,00 €</span></div>
-            </div>
-            <p class="ftot"><span>Rechnungsbetrag</span><b>2.958,64 €</b><i>29,25 h · 85 € · zzgl. 19 % USt</i></p>
-          </div>
-
-          <div class="fs" data-i="2">
-            <h3>Geprüft raus, nicht gehofft</h3>
-            <p class="flead">XRechnung und ZUGFeRD, validiert vor dem Versand. Was nicht durch die Prüfung geht, verlässt das Haus nicht.</p>
-            <div class="fchecks">
-            <div class="fchk" style="--d:0.35s"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.7 9 10 3.2"/></svg></i>Pflichtfelder vollständig</div>
-            <div class="fchk" style="--d:0.65s"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.7 9 10 3.2"/></svg></i>Leitweg-ID gültig</div>
-            <div class="fchk" style="--d:0.95s"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.7 9 10 3.2"/></svg></i>Summen stimmen überein</div>
-            <div class="fchk" style="--d:1.25s"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.3 4.7 9 10 3.2"/></svg></i>Schema-Prüfung bestanden</div>
-            </div>
-            <pre class="fxml"><b>&lt;ram:ID&gt;</b><u>2026-0148</u><b>&lt;/ram:ID&gt;</b>
-<b>&lt;ram:TypeCode&gt;</b><u>380</u><b>&lt;/ram:TypeCode&gt;</b>
-<b>&lt;ram:BuyerReference&gt;</b><u>991-12345-67</u><b>&lt;/ram:BuyerReference&gt;</b>
-<b>&lt;ram:BilledQuantity&gt;</b><u>29.25</u><b>&lt;/ram:BilledQuantity&gt;</b>
-<b>&lt;ram:GrandTotalAmount&gt;</b><u>2958.64</u><b>&lt;/ram:GrandTotalAmount&gt;</b></pre>
-            <p class="fstamp">Prüfprotokoll abgelegt · Rechnung übergeben</p>
-          </div>
-
         </div>
-      </div>
-    </div>
+      </li>
 
-    <p class="sec-note" style="margin-top:44px">Dazu gehört, was nach dem Versand kommt:</p>
-    <div class="fns">
-      <div class="fn"><h3>Offene Posten sehen</h3><p>Wer hat bezahlt, wer nicht, seit wann. Die Frage, die über die Liquidität entscheidet.</p></div>
-      <div class="fn"><h3>Sauber übergeben</h3><p>Export für den Steuerberater, unveränderbare Buchungen, alles nachvollziehbar — die Anforderungen der GoBD sind mitgedacht.</p></div>
-      <div class="fn"><h3>Die Daten bleiben im Betrieb</h3><p>Vollständiger Export jederzeit, ohne Nachfrage. Bleiben soll man, weil es gut ist — nicht, weil man nicht wegkommt.</p></div>
-    </div>
+      <li class="pw" style="--c:#6FB6E8;--c-weich:rgba(111,182,232,.14)">
+        <h3><button class="pw-kopf" type="button" aria-expanded="false" aria-controls="st-auftragsstatus">
+          <span class="pw-nr">03</span>
+          <span class="pw-wer"><b>Auftragsstatus</b><i>Wo jeder Auftrag steht</i></span>
+          <span class="pw-satz">Prozessschritt, verbrauchte Zeit und Budget je Auftrag — mit To-dos, Meilensteinen und Zeitstrahl.</span>
+          <span class="pw-mehr"><span class="lt">Wie es arbeitet</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button></h3>
+        <div class="pw-story" id="st-auftragsstatus" role="region" aria-label="Auftragsstatus">
+          <div class="pw-in">
+            <p class="pw-lage">„Wie weit sind wir denn?“ ist die Frage, die am häufigsten gestellt und am schlechtesten beantwortet wird. Hier ist der Auftrag ein Ding, das sichtbar durch seine Zustände wandert — kein Statusfeld in einem Formular.</p>
+            <ol class="pw-weg">
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <path class="l" d="M16 36h88"/>
+                <circle class="l" cx="16" cy="36" r="6"/><circle class="l" cx="45" cy="36" r="6"/>
+                <circle class="f" cx="74" cy="36" r="8"/><circle class="l o" cx="103" cy="36" r="6"/>
+                <path class="l" d="M16 50h58" stroke-dasharray="3 5"/></svg></span>
+                <b>Der Schritt wandert</b><p>Angefragt, zugesagt, in Arbeit, abgenommen — man sieht es, statt es zu lesen.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <path class="f" d="M18 22l5 5 9-10"/><path class="l" d="M40 24h50"/>
+                <path class="f" d="M18 40l5 5 9-10"/><path class="l" d="M40 42h38"/>
+                <path class="l o" d="M18 56h14M40 58h30"/>
+                <path class="l" d="M96 14v30"/><path class="f" d="M96 16h12l-4 5 4 5H96z"/></svg></span>
+                <b>To-dos und Meilensteine</b><p>Was noch zu tun ist, und wann es spätestens stehen muss.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="16" y="20" width="88" height="12" rx="6"/>
+                <rect class="f" x="16" y="20" width="58" height="12" rx="6"/>
+                <rect class="l" x="16" y="42" width="88" height="12" rx="6"/>
+                <rect class="f o" x="16" y="42" width="76" height="12" rx="6"/></svg></span>
+                <b>Budget gegen Zeit</b><p>Was veranschlagt war, was verbraucht ist — nebeneinander, nicht in zwei Dateien.</p></li>
+            </ol>
+            <div class="pw-fuss">
+              <p class="pw-ergebnis"><b>Was dabei herauskommt:</b> eine ehrliche Antwort auf die Frage nach dem Stand — und die Nachkalkulation gleich mit.</p>
+              <p class="pw-weiter"><span class="lt">Trägt weiter an</span> <b>Terminbuch</b></p>
+              <a class="pw-oeffnen" href="https://maikunverricht.github.io/Auftragsstatus/" target="_blank" rel="noopener">
+                <span class="lt">Auftragsstatus öffnen</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M18 14v5a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19V8.8A1.8 1.8 0 0 1 5.8 7H11"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="pw" style="--c:#C7CE6E;--c-weich:rgba(199,206,110,.16)">
+        <h3><button class="pw-kopf" type="button" aria-expanded="false" aria-controls="st-terminbuch">
+          <span class="pw-nr">04</span>
+          <span class="pw-wer"><b>Terminbuch</b><i>Was wann fällig ist</i></span>
+          <span class="pw-satz">Termine, Fristen und Meilensteine je Auftrag auf einem Zeitstrahl — mit Export in den eigenen Kalender.</span>
+          <span class="pw-mehr"><span class="lt">Wie es arbeitet</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button></h3>
+        <div class="pw-story" id="st-terminbuch" role="region" aria-label="Terminbuch">
+          <div class="pw-in">
+            <p class="pw-lage">Fristen stehen selten dort, wo man sie sucht: eine im Kalender, eine im Vertrag, eine im Kopf. Das Terminbuch legt sie an den Auftrag, zu dem sie gehören, und holt sich die Meilensteine aus dem Auftragsstatus dazu.</p>
+            <ol class="pw-weg">
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="24" y="14" width="72" height="48" rx="6"/>
+                <path class="l" d="M24 28h72M42 10v8M78 10v8"/>
+                <circle class="f" cx="50" cy="44" r="6"/>
+                <path class="l o" d="M66 42h18M66 50h12"/></svg></span>
+                <b>Termin anlegen</b><p>Eigene Termine und Wiedervorlagen, direkt am Auftrag.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <path class="l" d="M12 40h96"/>
+                <path class="l" d="M30 34v12M54 34v12"/>
+                <path class="f" d="M78 24v22"/><circle class="f" cx="78" cy="22" r="4"/>
+                <path class="l o" d="M96 30v20"/><circle class="l o" cx="96" cy="28" r="4"/></svg></span>
+                <b>Fristen laufen mit</b><p>Was im Auftragsstatus als Meilenstein steht, erscheint hier von selbst.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="14" y="18" width="40" height="36" rx="5"/>
+                <path class="l" d="M14 28h40"/>
+                <path class="f" d="M60 36h30m0 0-6-6m6 6-6 6"/>
+                <rect class="l o" x="96" y="22" width="14" height="28" rx="4"/></svg></span>
+                <b>In den eigenen Kalender</b><p>Als ICS heraus — der Termin steht da, wo man ohnehin hinschaut.</p></li>
+            </ol>
+            <div class="pw-fuss">
+              <p class="pw-ergebnis"><b>Was dabei herauskommt:</b> ein Zeitstrahl je Auftrag, auf dem nichts mehr hinten runterfällt.</p>
+              <p class="pw-weiter"><span class="lt">Trägt weiter an</span> <b>Rechnungsbuch</b></p>
+              <a class="pw-oeffnen" href="https://maikunverricht.github.io/Terminbuch/" target="_blank" rel="noopener">
+                <span class="lt">Terminbuch öffnen</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M18 14v5a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19V8.8A1.8 1.8 0 0 1 5.8 7H11"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="pw" style="--c:#EE8E6A;--c-weich:rgba(238,142,106,.14)">
+        <h3><button class="pw-kopf" type="button" aria-expanded="false" aria-controls="st-rechnungsbuch">
+          <span class="pw-nr">05</span>
+          <span class="pw-wer"><b>Rechnungsbuch</b><i>Vom Stundenkonto zum Geld</i></span>
+          <span class="pw-satz">Rechnung aus gebuchter Zeit: Entwurf, Festschreibung, offene Posten — als Druck oder als E-Rechnung.</span>
+          <span class="pw-mehr"><span class="lt">Wie es arbeitet</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button></h3>
+        <div class="pw-story" id="st-rechnungsbuch" role="region" aria-label="Rechnungsbuch">
+          <div class="pw-in">
+            <p class="pw-lage">Die Rechnung ist der Punkt, an dem sich entscheidet, ob die Arbeit bezahlt wird. Hier wird sie nicht getippt, sondern erzeugt — aus dem, was die Stempeluhr gebucht und das Auftragsbuch vereinbart hat.</p>
+            <ol class="pw-weg">
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <path class="l" d="M12 20h30M12 30h24M12 40h28M12 50h20"/>
+                <path class="f" d="M50 36h16m0 0-5-5m5 5-5 5"/>
+                <rect class="l" x="74" y="12" width="34" height="48" rx="5"/>
+                <path class="l" d="M82 24h18M82 32h18M82 40h10"/>
+                <path class="f" d="M82 50h18"/></svg></span>
+                <b>Entwurf aus gebuchter Zeit</b><p>Positionen, Satz, Steuer — aus den Buchungen zusammengestellt.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="26" y="10" width="50" height="52" rx="5"/>
+                <path class="l" d="M36 24h30M36 32h22M36 40h26"/>
+                <circle class="f" cx="86" cy="46" r="13"/>
+                <path class="l" d="M80 46l4 4 8-9" stroke="#fff"/></svg></span>
+                <b>Festschreiben</b><p>Nummer vergeben, nicht mehr änderbar. Was raus ist, ist raus.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <circle class="f" cx="20" cy="22" r="6"/><path class="l" d="M34 22h40"/>
+                <circle class="l o" cx="20" cy="40" r="6"/><path class="l o" d="M34 40h52"/>
+                <circle class="l o" cx="20" cy="58" r="6"/><path class="l o" d="M34 58h30"/>
+                <path class="l" d="M92 16v44"/></svg></span>
+                <b>Offene Posten</b><p>Wer hat bezahlt, wer nicht, seit wann — die Frage, die über die Liquidität entscheidet.</p></li>
+            </ol>
+            <div class="pw-fuss">
+              <p class="pw-ergebnis"><b>Was dabei herauskommt:</b> eine Rechnung zum Drucken oder als Factur-X — und die Stempeluhr weiß danach, was bereits abgerechnet ist.</p>
+              <p class="pw-weiter"><span class="lt">Trägt weiter an</span> <b>Belegbuch</b></p>
+              <a class="pw-oeffnen" href="https://maikunverricht.github.io/Rechnungsbuch/" target="_blank" rel="noopener">
+                <span class="lt">Rechnungsbuch öffnen</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M18 14v5a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19V8.8A1.8 1.8 0 0 1 5.8 7H11"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="pw" style="--c:#E8A9C8;--c-weich:rgba(232,169,200,.16)">
+        <h3><button class="pw-kopf" type="button" aria-expanded="false" aria-controls="st-belegbuch">
+          <span class="pw-nr">06</span>
+          <span class="pw-wer"><b>Belegbuch</b><i>Was reinkommt, nicht nur was rausgeht</i></span>
+          <span class="pw-satz">Eingangsbelege sammeln, auswerten und nach Rubrik ablegen — mit offenen Rechnungen und Steuerpaket.</span>
+          <span class="pw-mehr"><span class="lt">Wie es arbeitet</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button></h3>
+        <div class="pw-story" id="st-belegbuch" role="region" aria-label="Belegbuch">
+          <div class="pw-in">
+            <p class="pw-lage">Ohne die Ausgaben gibt es keine ehrliche Nachkalkulation — und am Jahresende keinen ruhigen Abend. Das Belegbuch nimmt den Beleg an, wenn er anfällt, und sortiert ihn dorthin, wo ihn der Steuerberater sucht.</p>
+            <ol class="pw-weg">
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <path class="l" d="M44 8v24"/><path class="f" d="M38 26l6 6 6-6"/>
+                <rect class="l" x="20" y="38" width="80" height="24" rx="5"/>
+                <path class="l o" d="M20 46h80"/></svg></span>
+                <b>Hineinwerfen</b><p>Foto, PDF, Papier — der Beleg landet sofort im Buch, nicht im Schuhkarton.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="12" y="16" width="28" height="40" rx="4"/>
+                <rect class="f" x="46" y="16" width="28" height="40" rx="4"/>
+                <rect class="l" x="80" y="16" width="28" height="40" rx="4"/>
+                <path class="l o" d="M18 26h16M52 26h16M86 26h16"/></svg></span>
+                <b>Rubrik und Zahlstatus</b><p>Wohin er gehört und ob er schon bezahlt ist — in der Sprache der Steuererklärung.</p></li>
+              <li><span class="pw-bild"><svg viewBox="0 0 120 72" aria-hidden="true">
+                <rect class="l" x="26" y="16" width="68" height="44" rx="6"/>
+                <path class="l" d="M26 30h68M60 16v44"/>
+                <path class="f" d="M38 44h12M70 44h12"/></svg></span>
+                <b>Steuerpaket fürs Jahr</b><p>Alles beisammen, nach Rubrik geordnet, zur Übergabe fertig.</p></li>
+            </ol>
+            <div class="pw-fuss">
+              <p class="pw-ergebnis"><b>Was dabei herauskommt:</b> eine Ablage, in der nichts mehr gesucht wird — und ein Jahresabschluss, der an einem Nachmittag übergeben ist.</p>
+              <p class="pw-weiter"><span class="lt">Und von dort zurück ins</span> <b>Auftragsbuch</b></p>
+              <a class="pw-oeffnen" href="https://maikunverricht.github.io/Belegbuch/" target="_blank" rel="noopener">
+                <span class="lt">Belegbuch öffnen</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M18 14v5a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19V8.8A1.8 1.8 0 0 1 5.8 7H11"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+    </ol>
+
+    <p class="sec-note regal-fuss">Darunter liegt, was alle sechs brauchen: <strong>Kunden und Stammdaten</strong>. Kein eigenes Werkzeug, sondern der Boden — einmal gepflegt, überall dieselbe Anschrift, derselbe Stundensatz.</p>
   </section>
 
-  <section id="stichtag">
-    <p class="eyebrow">Was dazukommt</p>
-    <h2>Die E-Rechnung wird Pflicht — in Stufen.</h2>
-    <p class="sec-note">Empfangen müssen schon heute alle. Versenden müssen ab 2027 die Größeren, ab 2028 praktisch alle. Für kleine Betriebe heißt das: Zeit bis 2028 — aber wer bis dahin Rechnungen in Word schreibt, stellt dann alles auf einmal um.</p>
+  <section id="person">
+    <p class="eyebrow">Wie ich arbeite</p>
+    <h2>Eine Person, kein Investor</h2>
+    <p class="sec-note">Was hier gebaut wird, muss funktionieren, nicht wachsen. Es gibt keinen Plan, der Zehntausend Kunden braucht, damit die Rechnung aufgeht — deshalb darf ein Werkzeug auch klein bleiben, wenn es für seine Aufgabe reicht.</p>
 
-    <div class="flow" data-col="99,217,196|242,179,61|232,100,110">
-      <div class="flow-stage">
-        <div class="ticks" aria-hidden="true"></div>
-        <div class="wash" aria-hidden="true"></div>
-
-        <div class="flow-rail">
-          <div class="frail" aria-hidden="true">
-            <u class="ffill" style="width:0%"></u>
-            <div class="fdots"><b class="on"></b><b></b><b></b></div>
-          </div>
-          <p class="fwhen"><span class="on">seit 01.01.2025</span><span>ab 01.01.2027</span><span>ab 01.01.2028</span></p>
+    <div class="saeulen">
+      <div class="col l">
+        <h3>Wofür ich stehe</h3>
+        <div class="chip">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.1"/></svg></i>
+          <span><b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld</span>
         </div>
-
-        <div class="fscenes">
-
-          <div class="fs" data-i="0">
-            <p class="fmeta"><span class="fpill gilt" data-rise="0">gilt</span><span class="fdate" data-rise="0">seit 01.01.2025</span></p>
-            <p class="fyear" data-rise="1">2025</p>
-            <h3 data-rise="2">Empfangen müssen alle</h3>
-            <p class="flead" data-rise="3">Jedes inländische Unternehmen muss E-Rechnungen entgegennehmen können — auch Kleinunternehmer. Ein PDF-Postfach genügt dafür nicht.</p>
-            <p class="fleft" data-rise="4" data-date="01.01.2025"></p>
-          </div>
-
-          <div class="fs" data-i="1">
-            <p class="fmeta"><span class="fpill kommt" data-rise="0">kommt</span><span class="fdate" data-rise="0">ab 01.01.2027</span></p>
-            <p class="fyear" data-rise="1">2027</p>
-            <h3 data-rise="2">Versenden ab 800.000 € Umsatz</h3>
-            <p class="flead" data-rise="3">Wer im Vorjahr mehr als 800.000 € umgesetzt hat, muss seine B2B-Rechnungen im strukturierten Format ausstellen.</p>
-            <p class="fleft" data-rise="4" data-date="01.01.2027"></p>
-          </div>
-
-          <div class="fs" data-i="2">
-            <p class="fmeta"><span class="fpill kommt" data-rise="0">kommt</span><span class="fdate" data-rise="0">ab 01.01.2028</span></p>
-            <p class="fyear" data-rise="1">2028</p>
-            <h3 data-rise="2">Versenden müssen praktisch alle</h3>
-            <p class="flead" data-rise="3">Die Übergangsfrist endet. Ausnahmen bleiben für Kleinbeträge und einzelne Sonderfälle — die Regel ist dann die E-Rechnung.</p>
-            <p class="fleft" data-rise="4" data-date="01.01.2028"></p>
-          </div>
+        <div class="chip">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.4a1.7 1.7 0 0 1 3.4 0V11"/><path d="M12.4 11V9.4a1.6 1.6 0 0 1 3.2 0V11"/><path d="M15.6 11.4v-1a1.6 1.6 0 0 1 3.2 0V15a5.5 5.5 0 0 1-5.5 5.5h-1.4A5.7 5.7 0 0 1 6.4 16l-1.2-2.6a1.6 1.6 0 0 1 2.6-1.8L9 13.4"/></svg></i>
+          <span><b>Anfassbar</b>Ziehen und schieben statt Eingabemaske</span>
+        </div>
+        <div class="chip">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.5 4.5 13.6h6.2l-.9 7.9 8.7-11.1h-6.2z"/></svg></i>
+          <span><b>Sofort</b>Jede Änderung zeigt gleich ihre Folge</span>
+        </div>
+        <div class="chip">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16M4 10.5h11M4 15.5h16M4 20.5h8"/></svg></i>
+          <span><b>Klartext</b>„offen“ und „bezahlt“ — nicht „Status 3“</span>
         </div>
       </div>
-    </div>
 
-    <p class="sec-note">Ich habe XRechnung bereits gebaut — für eine Kanzlei, die damit bei Gerichten abrechnet, inklusive Leitweg-ID-Prüfung und Validierung. Das ist kein Punkt auf einer Wunschliste, das läuft.</p>
-  </section>
-
-  <section id="kasten">
-    <p class="eyebrow">Was daraus wird</p>
-    <h2>Ein Werkzeugkasten, kein Bauchladen</h2>
-    <p class="sec-note">Jedes Werkzeug funktioniert für sich. Wer nur Zeiten erfassen will, bekommt nicht ungefragt eine Auftragsverwaltung dazu. Wer mehr braucht, findet dieselben Daten wieder — einmal erfasst, überall verwendbar.</p>
-    <p class="sec-note" style="margin-top:14px">Vier Stationen eines Umlaufs: was ich getan habe, ob das Geld kam, was ich zusagen kann, was ich zugesagt habe — und von dort wieder in die Zeiterfassung.</p>
-
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-      <symbol id="ic-zeit" viewBox="0 0 24 24"><circle cx="12" cy="13.6" r="7.4"/><path d="M12 9.8v3.8l2.6 2M9.4 3.4h5.2M12 3.4v2.8"/></symbol>
-      <symbol id="ic-posten" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M14.6 9.1a3.6 3.6 0 1 0 0 5.8"/><path d="M8.2 11h5M8.2 13.2h5"/></symbol>
-      <symbol id="ic-kapa" viewBox="0 0 24 24"><rect x="3.4" y="5.2" width="13" height="3.6" rx="1.8"/><rect x="6.6" y="10.2" width="14" height="3.6" rx="1.8"/><rect x="3.4" y="15.2" width="9.6" height="3.6" rx="1.8"/></symbol>
-      <symbol id="ic-auftrag" viewBox="0 0 24 24"><path d="M6.4 3.8h11.2v16.4H6.4z"/><path d="M9.2 3.8V2.6h5.6v1.2"/><path d="m9.2 13 2.2 2.2 4.2-4.6"/><path d="M9 8.2h6"/></symbol>
-    </defs></svg>
-
-    <div class="ringwrap" id="ringwrap">
-      <div class="ring-stage">
-        <div class="ring-scene" id="ringScene">
-          <div class="ring-glow" id="ringGlow" aria-hidden="true"></div>
-          <svg class="ring-orbit" id="ringOrbit" aria-hidden="true" preserveAspectRatio="none">
-            <path class="back" id="orbBack" d=""/>
-            <path class="front" id="orbFront" d=""/>
-          </svg>
-
-          <div class="case" aria-hidden="true">
-            <span class="case-handle"></span>
-            <div class="case-body">
-              <span class="clasp l"></span><span class="clasp r"></span>
-              <div class="slots">
-                <span class="slot"></span><span class="slot"></span>
-                <span class="slot"></span><span class="slot"></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="brick" style="--c1:#F7CB74;--c2:#D8921B" aria-hidden="true">
-            <span class="bk"><svg><use href="#ic-zeit"></use></svg><b>Zeit &amp; Rechnung</b></span></div>
-          <div class="brick" style="--c1:#F3A582;--c2:#CF6039" aria-hidden="true">
-            <span class="bk"><svg><use href="#ic-posten"></use></svg><b>Offene Posten</b></span></div>
-          <div class="brick" style="--c1:#8FC6EE;--c2:#3C7FC6" aria-hidden="true">
-            <span class="bk"><svg><use href="#ic-kapa"></use></svg><b>Kapazität</b></span></div>
-          <div class="brick" style="--c1:#8AE2CE;--c2:#2A9A83" aria-hidden="true">
-            <span class="bk"><svg><use href="#ic-auftrag"></use></svg><b>Angebote &amp; Aufträge</b></span></div>
+      <div class="col r">
+        <h3>Woher das kommt</h3>
+        <div class="chip">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 15.5v-3l1.8-4.3A2.4 2.4 0 0 1 7.5 6.7h9a2.4 2.4 0 0 1 2.2 1.5l1.8 4.3v3"/><path d="M3.5 12.5h17M6.5 15.5v1.8M17.5 15.5v1.8"/><circle cx="7.4" cy="15.4" r="1.1"/><circle cx="16.6" cy="15.4" r="1.1"/></svg></i>
+          <span><b>14+ Jahre</b>Embedded-Software, die im Fahrzeug laufen muss</span>
+        </div>
+        <div class="chip">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.6M12 18.6v2.6M4.5 4.5l1.9 1.9M17.6 17.6l1.9 1.9M2.8 12h2.6M18.6 12h2.6M4.5 19.5l1.9-1.9M17.6 6.4l1.9-1.9"/></svg></i>
+          <span><b>Fachgebiet</b>Abgasnachbehandlung und Diagnose, Serienentwicklung</span>
+        </div>
+        <div class="chip">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M8 8.5v7M13 8.5v4M18 8.5v9.5"/></svg></i>
+          <span><b>Zuletzt</b>Product Owner — Anforderungen, Termine, Abnahme</span>
+        </div>
+        <div class="chip">
+          <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 21.5 8.6 12 13.2 2.5 8.6z"/><path d="M6.4 10.6V16c0 1.5 2.5 2.8 5.6 2.8s5.6-1.3 5.6-2.8v-5.4"/></svg></i>
+          <span><b>Ausbildung</b>M.Eng. Electronic Systems Engineering</span>
         </div>
 
-        <div class="ring-panels" id="ringPanels">
-          <div class="rp" style="--bc:#F2B33D;--c1:#F7CB74;--c2:#D8921B">
-            <span class="rp-chip" aria-hidden="true"><svg><use href="#ic-zeit"></use></svg></span>
-            <p class="rp-state"><i></i>In Arbeit</p>
-            <h3>Zeit &amp; Rechnung</h3>
-            <p>Der Anfang. Stunden erfassen, Rechnung erzeugen, E-Rechnung verschicken.</p>
-          </div>
-          <div class="rp" style="--bc:#EE8E6A;--c1:#F3A582;--c2:#CF6039">
-            <span class="rp-chip" aria-hidden="true"><svg><use href="#ic-posten"></use></svg></span>
-            <p class="rp-state"><i></i>Geplant</p>
-            <h3>Offene Posten</h3>
-            <p>Wer hat bezahlt, wer nicht, seit wann. Die Frage, die über die Liquidität entscheidet.</p>
-          </div>
-          <div class="rp" style="--bc:#6FB6E8;--c1:#8FC6EE;--c2:#3C7FC6">
-            <span class="rp-chip" aria-hidden="true"><svg><use href="#ic-kapa"></use></svg></span>
-            <p class="rp-state"><i></i>Geplant</p>
-            <h3>Kapazitätsplanung</h3>
-            <p>Wie viel ist nächsten Monat schon vergeben, wie viel ist noch frei. Aus der Serienentwicklung mitgebracht.</p>
-          </div>
-          <div class="rp" style="--bc:#63D9C4;--c1:#8AE2CE;--c2:#2A9A83">
-            <span class="rp-chip" aria-hidden="true"><svg><use href="#ic-auftrag"></use></svg></span>
-            <p class="rp-state"><i></i>Als Nächstes</p>
-            <h3>Angebote &amp; Aufträge</h3>
-            <p>Vom Kostenvoranschlag zum Auftrag zur Rechnung — dieselben Positionen, einmal erfasst.</p>
-          </div>
-        </div>
-
-        <div class="ring-rail">
-          <div class="frail" aria-hidden="true">
-            <u class="ffill" style="width:0%"></u>
-            <div class="fdots"><b class="on"></b><b></b><b></b><b></b></div>
-          </div>
-          <p class="ring-when"><span class="on">Zeit &amp; Rechnung</span><span>Offene Posten</span><span>Kapazität</span><span>Angebote</span></p>
-        </div>
       </div>
-    </div>
-
-    <p class="sec-note" style="margin-top:34px">Darunter liegt, was alle vier brauchen: <strong>Kunden und Stammdaten</strong>. Kein eigenes Werkzeug, sondern der Boden des Koffers — einmal gepflegt, überall dieselbe Adresse, dieselbe Leitweg-ID, derselbe Stundensatz.</p>
-  </section>
-
-  <section id="wer">
-    <p class="eyebrow">Wer das baut</p>
-    <h2>Maik Unverricht</h2>
-    <div class="who">
-      <p>Seit über 14 Jahren entwickle ich Software, die im Fahrzeug funktionieren muss — <strong>Abgasnachbehandlung und Diagnose</strong>, Bereiche, in denen Fehler teuer und Fristen gesetzlich sind. Zuletzt als Product Owner. Daraus wird jetzt etwas für Leute, die dasselbe Problem haben, aber keine Zeit, es selbst zu lösen. <strong>Eine Person, kein Investor</strong> — was hier gebaut wird, muss funktionieren, nicht wachsen.</p>
-
-      <div class="stage">
-        <div class="halo" aria-hidden="true"></div>
-
-        <div class="col l">
-          <h3>Wofür ich stehe</h3>
-          <div class="chip">
-            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.1"/></svg></i>
-            <span><b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld</span>
-          </div>
-          <div class="chip">
-            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.4a1.7 1.7 0 0 1 3.4 0V11"/><path d="M12.4 11V9.4a1.6 1.6 0 0 1 3.2 0V11"/><path d="M15.6 11.4v-1a1.6 1.6 0 0 1 3.2 0V15a5.5 5.5 0 0 1-5.5 5.5h-1.4A5.7 5.7 0 0 1 6.4 16l-1.2-2.6a1.6 1.6 0 0 1 2.6-1.8L9 13.4"/></svg></i>
-            <span><b>Anfassbar</b>Ziehen und schieben statt Eingabemaske</span>
-          </div>
-          <div class="chip">
-            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.2 2.5 4.5 13.6h6.2l-.9 7.9 8.7-11.1h-6.2z"/></svg></i>
-            <span><b>Sofort</b>Jede Änderung zeigt gleich ihre Folge</span>
-          </div>
-          <div class="chip">
-            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16M4 10.5h11M4 15.5h16M4 20.5h8"/></svg></i>
-            <span><b>Klartext</b>„offen“ und „bezahlt“ — nicht „Status 3“</span>
-          </div>
-        </div>
-
-        <div class="portrait">
-          <picture>
-            <source srcset="portrait-cut.webp" type="image/webp">
-            <img src="portrait-cut.png" width="677" height="913" loading="lazy" decoding="async" alt="Maik Unverricht">
-          </picture>
-        </div>
-
-        <div class="col r">
-          <h3>Woher das kommt</h3>
-          <div class="chip">
-            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 15.5v-3l1.8-4.3A2.4 2.4 0 0 1 7.5 6.7h9a2.4 2.4 0 0 1 2.2 1.5l1.8 4.3v3"/><path d="M3.5 12.5h17M6.5 15.5v1.8M17.5 15.5v1.8"/><circle cx="7.4" cy="15.4" r="1.1"/><circle cx="16.6" cy="15.4" r="1.1"/></svg></i>
-            <span><b>14+ Jahre</b>Embedded-Software, die im Fahrzeug laufen muss</span>
-          </div>
-          <div class="chip">
-            <i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.6M12 18.6v2.6M4.5 4.5l1.9 1.9M17.6 17.6l1.9 1.9M2.8 12h2.6M18.6 12h2.6M4.5 19.5l1.9-1.9M17.6 6.4l1.9-1.9"/></svg></i>
-            <span><b>Fachgebiet</b>Abgasnachbehandlung und Diagnose, Serienentwicklung</span>
-          </div>
-          <div class="chip">
-            <i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M8 8.5v7M13 8.5v4M18 8.5v9.5"/></svg></i>
-            <span><b>Zuletzt</b>Product Owner — Anforderungen, Termine, Abnahme</span>
-          </div>
-          <div class="chip">
-            <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 21.5 8.6 12 13.2 2.5 8.6z"/><path d="M6.4 10.6V16c0 1.5 2.5 2.8 5.6 2.8s5.6-1.3 5.6-2.8v-5.4"/></svg></i>
-            <span><b>Ausbildung</b>M.Eng. Electronic Systems Engineering</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="arc">
-      <div class="arc-head">
-        <p>Was bisher entstanden ist — Werkzeuge, die gebaut wurden, weil sie in der eigenen Arbeit gefehlt haben.</p>
-        <span class="arc-count" id="arcCount">01 / 09</span>
-      </div>
-
-      <div class="arc-view">
-        <button class="arc-nav prev" id="arcPrev" type="button" aria-label="Vorheriges Werkzeug">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
-        <button class="arc-nav next" id="arcNext" type="button" aria-label="Nächstes Werkzeug">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-
-        <div class="arc-track" id="arcTrack" tabindex="0" role="group" aria-label="Gebaute Werkzeuge, waagerecht scrollbar">
-          <article class="pc">
-            <span class="no">01</span>
-            <h4>Planungstool</h4>
-            <p>Kapazitäten über Projekte und Personen planen, Zeiten dagegen buchen — aus der Serienentwicklung mitgebracht.</p>
-            <div class="tags"><span>Kapazität</span><span>Zeiten</span></div>
-          </article>
-          <article class="pc">
-            <span class="no">02</span>
-            <h4>Stempeluhr</h4>
-            <p>Zeiterfassung, die ohne Installation im Browser läuft. Export nach Excel und PDF.</p>
-            <div class="tags"><span>Zeit</span><span>Export</span></div>
-          </article>
-          <article class="pc">
-            <span class="no">03</span>
-            <h4>Kanzlei-Datenbank</h4>
-            <p>Akten, Rechnungen und XRechnung für die Abrechnung bei Gerichten — samt Leitweg-ID-Prüfung.</p>
-            <div class="tags"><span>XRechnung</span><span>FileMaker</span></div>
-          </article>
-          <article class="pc">
-            <span class="no">04</span>
-            <h4>CodeReviewer</h4>
-            <p>C-Varianten vergleichen, nachdem der Präprozessor aufgelöst ist — sieht, was der Compiler sieht.</p>
-            <div class="tags"><span>Review</span><span>Embedded</span></div>
-          </article>
-          <article class="pc">
-            <span class="no">05</span>
-            <h4>IdeaHub</h4>
-            <p>Gedanken als Karte ordnen, verbinden, umhängen. Eine Datei, kein Konto, keine Wolke.</p>
-            <div class="tags"><span>Mindmap</span><span>Eine Datei</span></div>
-          </article>
-          <article class="pc">
-            <span class="no">06</span>
-            <h4>NoteOS</h4>
-            <p>Notizen stehen im Regal statt in einer Liste — gesucht wird da, wo man sie hingestellt hat.</p>
-            <div class="tags"><span>Notizen</span><span>Räumlich</span></div>
-          </article>
-          <article class="pc">
-            <span class="no">07</span>
-            <h4>Familienplaner</h4>
-            <p>Termine, Aufgaben und Einkauf für vier Personen — mit einer Ansicht, die Kinder allein bedienen.</p>
-            <div class="tags"><span>Haushalt</span><span>Kindermodus</span></div>
-          </article>
-        </div>
-      </div>
-      <div class="arc-rail" aria-hidden="true"><span class="arc-thumb" id="arcThumb"></span></div>
     </div>
   </section>
 
@@ -1543,30 +1154,23 @@ html[data-theme="light"]{
     <path class="dock-plate" id="plate" d=""/>
   </svg>
   <div class="dock-row" id="row">
-    <button class="dock-btn is-active" type="button" data-sec="start" data-label="Start" data-acc="#F2B33D" data-piece="Zettel" aria-label="Start">
+    <button class="dock-btn is-active" type="button" data-sec="start" data-label="Start" data-acc="#F2B33D" aria-label="Start">
       <svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v10h12V10"/></svg></button>
-    <button class="dock-btn" type="button" data-sec="problem" data-label="Problem" data-acc="#EE8E6A" data-piece="Stunden" aria-label="Das Problem">
-      <svg viewBox="0 0 24 24"><path d="M12 4.5 20.5 19.5h-17z"/><path d="M12 10v4.2M12 17.2v.1"/></svg></button>
-    
-    <button class="dock-btn" type="button" data-sec="werkzeug" data-label="Werkzeug" data-acc="#63D9C4" data-piece="Rechnung" aria-label="Das erste Werkzeug">
-      <svg viewBox="0 0 24 24"><path d="M14.7 6.3a3.7 3.7 0 0 0 4.9 4.9l-8 8a2.3 2.3 0 0 1-3.3-3.3z"/><path d="M14.7 6.3 17 4"/></svg></button>
-    <button class="dock-btn" type="button" data-sec="stichtag" data-label="Stichtag" data-acc="#E8646E" data-piece="Frist" aria-label="Was sich ändert">
-      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.2"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></svg></button>
-    <button class="dock-btn" type="button" data-sec="kasten" data-label="Kasten" data-acc="#C7CE6E" data-piece="E-Rechnung" aria-label="Der Werkzeugkasten">
-      <svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="11" rx="2"/><path d="M8.5 8.5V6.2a1.7 1.7 0 0 1 1.7-1.7h3.6a1.7 1.7 0 0 1 1.7 1.7v2.3M3.5 13h17"/></svg></button>
-    <button class="dock-btn" type="button" data-sec="wer" data-label="Person" data-acc="#8FB8E8" data-piece="Werkstatt" aria-label="Wer das baut">
+    <button class="dock-btn" type="button" data-sec="produkte" data-label="Werkzeuge" data-acc="#63D9C4" aria-label="Die Werkzeuge">
+      <svg viewBox="0 0 24 24"><path d="M4.5 5.2h4v13.6h-4zM10.5 5.2h4v13.6h-4z"/><path d="m16.8 6.4 3.4.9-3 12.6-3.3-.9"/></svg></button>
+    <button class="dock-btn" type="button" data-sec="person" data-label="Person" data-acc="#8FB8E8" aria-label="Wie ich arbeite">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg></button>
-    <button class="dock-btn" type="button" data-sec="kontakt" data-label="Kontakt" data-acc="#F2B33D" data-piece="Bezahlt" aria-label="Kontakt">
+    <button class="dock-btn" type="button" data-sec="kontakt" data-label="Kontakt" data-acc="#F2B33D" aria-label="Kontakt">
       <svg viewBox="0 0 24 24"><rect x="3.2" y="5.4" width="17.6" height="13.2" rx="2.2"/><path d="m3.8 7 8.2 6 8.2-6"/></svg></button>
   </div>
   <div class="dock-name" id="dockName">Start</div>
   <div class="dock-bead" id="bead" role="slider" tabindex="0" aria-label="Aktiver Abschnitt, mit den Pfeiltasten wechseln"
-       aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="Start"></div>
+       aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Start"></div>
   <p class="dock-hint" id="hint">Tippen – oder die Kugel ziehen</p>
 </nav>
 
 <!--I18N-->
-<script id="i18n" type="application/json">{"text":{"Prozesse <em>sichtbar</em> machen.":"Processes made <em>visible</em>.","Wo bleibt die Zeit, welcher Auftrag hat sich gelohnt, welche Rechnung ist noch offen? Kleine Betriebe brauchen dafür kein großes System — sondern ein Werkzeug, das genau den eigenen Ablauf abbildet. Im Browser, ohne Installation.":"Where does the time go, which job actually paid off, which invoice is still open? Small businesses do not need a big system for that — they need a tool that mirrors their own workflow. In the browser, nothing to install.","Das Problem":"The problem","Das erste Werkzeug":"The first tool","Was dazukommt":"What is coming","Was daraus wird":"Where this goes","Wer das baut":"Who builds this","Was nicht festgehalten wird, wird nicht bezahlt.":"What is not recorded does not get paid.","Zeit, Rechnung, E-Rechnung — mehr nicht.":"Time, invoice, e-invoice — nothing else.","Die E-Rechnung wird Pflicht — in Stufen.":"E-invoicing becomes mandatory — in stages.","Ein Werkzeugkasten, kein Bauchladen":"A toolbox, not a jumble","Bei Dienstleistern entsteht Arbeit im Vorbeigehen: ein Anruf, eine Auskunft, ein kurzer Blick in die Unterlagen. Abrechenbar ist sie trotzdem — vorausgesetzt, sie steht irgendwo.":"For service businesses, work happens in passing: a phone call, a quick answer, a glance at the file. It is billable all the same — provided it is written down somewhere.","Bewusst klein gehalten. Ein Werkzeug, das eine Sache vollständig erledigt, ist mehr wert als eine Plattform, die zehn Dinge halb kann.":"Deliberately small. A tool that finishes one job completely is worth more than a platform that half-does ten.","Drei Momente, ein Ablauf: während der Arbeit, am Ende der Woche, Minuten später. Was im ersten steht, trägt die beiden anderen.":"Three moments, one sequence: during the work, at the end of the week, minutes later. What the first one holds carries the other two.","Dazu gehört, was nach dem Versand kommt:":"And what comes after it has been sent:","Empfangen müssen schon heute alle. Versenden müssen ab 2027 die Größeren, ab 2028 praktisch alle. Für kleine Betriebe heißt das: Zeit bis 2028 — aber wer bis dahin Rechnungen in Word schreibt, stellt dann alles auf einmal um.":"Everyone already has to be able to receive them. Larger firms must send them from 2027, practically everyone from 2028. For small businesses that means time until 2028 — but anyone still writing invoices in Word by then has to change everything at once.","Ich habe XRechnung bereits gebaut — für eine Kanzlei, die damit bei Gerichten abrechnet, inklusive Leitweg-ID-Prüfung und Validierung. Das ist kein Punkt auf einer Wunschliste, das läuft.":"I have already built XRechnung — for a law firm that bills German courts with it, routing-ID check and validation included. That is not a wish-list item, it runs.","Jedes Werkzeug funktioniert für sich. Wer nur Zeiten erfassen will, bekommt nicht ungefragt eine Auftragsverwaltung dazu. Wer mehr braucht, findet dieselben Daten wieder — einmal erfasst, überall verwendbar.":"Every tool works on its own. If you only want to track hours, you are not handed order management as well. If you need more, the same data is already there — entered once, usable everywhere.","Offene Posten sehen":"See what is unpaid","Sauber übergeben":"Hand over cleanly","Die Daten bleiben im Betrieb":"The data stays with the business","Wer hat bezahlt, wer nicht, seit wann. Die Frage, die über die Liquidität entscheidet.":"Who has paid, who has not, and since when. The question that decides cash flow.","Export für den Steuerberater, unveränderbare Buchungen, alles nachvollziehbar — die Anforderungen der GoBD sind mitgedacht.":"Export for your accountant, immutable entries, a full audit trail — German GoBD requirements are built in.","Vollständiger Export jederzeit, ohne Nachfrage. Bleiben soll man, weil es gut ist — nicht, weil man nicht wegkommt.":"Full export at any time, no questions asked. People should stay because it is good — not because they cannot leave.","Zeit &amp; Rechnung":"Time &amp; invoice","Angebote &amp; Aufträge":"Quotes &amp; orders","Kapazitätsplanung":"Capacity planning","<i></i>In Arbeit":"<i></i>In progress","<i></i>Als Nächstes":"<i></i>Up next","<i></i>Geplant":"<i></i>Planned","Der Anfang. Stunden erfassen, Rechnung erzeugen, E-Rechnung verschicken.":"The beginning. Track the hours, create the invoice, send the e-invoice.","Vom Kostenvoranschlag zum Auftrag zur Rechnung — dieselben Positionen, einmal erfasst.":"From quote to order to invoice — the same line items, entered once.","Wie viel ist nächsten Monat schon vergeben, wie viel ist noch frei. Aus der Serienentwicklung mitgebracht.":"How much of next month is already committed, how much is free. Brought over from series development.","Tippen – oder die Kugel ziehen":"Tap — or drag the bead","Nach rechts ziehen":"Slide to the right","© 2026 Werkbank Unverricht · Maik Unverricht":"© 2026 Werkbank Unverricht · Maik Unverricht","<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Datenschutz</a>":"<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Privacy</a> <span style=\"opacity:.6\">(German)</span>","Seit über 14 Jahren entwickle ich Software, die im Fahrzeug funktionieren muss — <strong>Abgasnachbehandlung und Diagnose</strong>, Bereiche, in denen Fehler teuer und Fristen gesetzlich sind. Zuletzt als Product Owner. Daraus wird jetzt etwas für Leute, die dasselbe Problem haben, aber keine Zeit, es selbst zu lösen. <strong>Eine Person, kein Investor</strong> — was hier gebaut wird, muss funktionieren, nicht wachsen.":"For over 14 years I have built software that has to work inside a vehicle — <strong>exhaust aftertreatment and diagnostics</strong>, fields where mistakes are expensive and deadlines are set by law. Most recently as a product owner. Now it becomes something for people with the same problem and no time to solve it themselves. <strong>One person, no investors</strong> — so what gets built here has to work, not scale.","Wofür ich stehe":"What I stand for","Woher das kommt":"Where this comes from","<b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld":"<b>Visible</b>A job is a thing you can see — not a status field","<b>Anfassbar</b>Ziehen und schieben statt Eingabemaske":"<b>Hands-on</b>Drag and move instead of filling in a form","<b>Sofort</b>Jede Änderung zeigt gleich ihre Folge":"<b>Immediate</b>Every change shows its effect right away","<b>Klartext</b>„offen“ und „bezahlt“ — nicht „Status 3“":"<b>Plain words</b>“open” and “paid” — not “status 3”","<b>14+ Jahre</b>Embedded-Software, die im Fahrzeug laufen muss":"<b>14+ years</b>Embedded software that has to run inside a vehicle","<b>Fachgebiet</b>Abgasnachbehandlung und Diagnose, Serienentwicklung":"<b>Field</b>Exhaust aftertreatment and diagnostics, series development","<b>Zuletzt</b>Product Owner — Anforderungen, Termine, Abnahme":"<b>Most recently</b>Product owner — requirements, deadlines, sign-off","<b>Ausbildung</b>M.Eng. Electronic Systems Engineering":"<b>Education</b>M.Eng. Electronic Systems Engineering","Was bisher entstanden ist — Werkzeuge, die gebaut wurden, weil sie in der eigenen Arbeit gefehlt haben.":"What has come out of it so far — tools built because they were missing from my own work.","Planungstool":"Planning tool","Kapazitäten über Projekte und Personen planen, Zeiten dagegen buchen — aus der Serienentwicklung mitgebracht.":"Plan capacity across projects and people, book hours against it — brought over from series development.","Stempeluhr":"Time clock","Zeiterfassung, die ohne Installation im Browser läuft. Export nach Excel und PDF.":"Time tracking that runs in the browser, nothing to install. Export to Excel and PDF.","Kanzlei-Datenbank":"Law-firm database","Akten, Rechnungen und XRechnung für die Abrechnung bei Gerichten — samt Leitweg-ID-Prüfung.":"Case files, invoices and XRechnung for billing German courts — routing-ID check included.","C-Varianten vergleichen, nachdem der Präprozessor aufgelöst ist — sieht, was der Compiler sieht.":"Compare C variants once the preprocessor is resolved — sees what the compiler sees.","Gedanken als Karte ordnen, verbinden, umhängen. Eine Datei, kein Konto, keine Wolke.":"Arrange thoughts as a map, connect them, move them. One file, no account, no cloud.","Notizen stehen im Regal statt in einer Liste — gesucht wird da, wo man sie hingestellt hat.":"Notes stand on a shelf instead of in a list — you look where you put them.","Termine, Aufgaben und Einkauf für vier Personen — mit einer Ansicht, die Kinder allein bedienen.":"Dates, chores and shopping for a household of four — with a view children can use on their own.","Kapazität":"Capacity","Zeiten":"Hours","Zeit":"Time","Export":"Export","Review":"Review","Embedded":"Embedded","Mindmap":"Mind map","Eine Datei":"One file","Notizen":"Notes","Räumlich":"Spatial","Haushalt":"Household","Kindermodus":"Child mode","Vorheriges Werkzeug":"Previous tool","Nächstes Werkzeug":"Next tool","Vier Stationen eines Umlaufs: was ich getan habe, ob das Geld kam, was ich zusagen kann, was ich zugesagt habe — und von dort wieder in die Zeiterfassung.":"Four stations of one loop: what I did, whether the money arrived, what I can commit to, what I have committed to — and from there back into time tracking.","Darunter liegt, was alle vier brauchen: <strong>Kunden und Stammdaten</strong>. Kein eigenes Werkzeug, sondern der Boden des Koffers — einmal gepflegt, überall dieselbe Adresse, dieselbe Leitweg-ID, derselbe Stundensatz.":"Underneath sits what all four need: <strong>customers and master data</strong>. Not a tool of its own but the floor of the case — maintained once, the same address, the same routing ID, the same hourly rate everywhere.","Offene Posten":"Unpaid invoices","Angebote":"Quotes","Nachricht schreiben":"Write a message","Erzählen Sie mir, was heute von Hand läuft.":"Tell me what still runs by hand.","Zwei Sätze genügen: welcher Schritt jede Woche Zeit frisst und wie er heute erledigt wird. Ich antworte innerhalb von zwei Tagen — und sage auch, wenn ein Werkzeug von der Stange besser passt als etwas Gebautes.":"Two sentences will do: which step eats time every week, and how it gets done today. I reply within two days — and I will say so if something off the shelf suits you better than something built.","Antwort in zwei Tagen":"Reply within two days","Kein Vertrieb, kein Newsletter":"No sales calls, no newsletter","Erstgespräch kostet nichts":"First conversation is free","Die Blöcke stehen im Kalender. Was dazwischen liegt, nirgends.":"The blocks are in the calendar. What happens between them is nowhere.","Beispielrechnung mit runden Zahlen — keine Statistik.":"An example with round numbers — not a statistic.","Projekt A":"Project A","Projekt B":"Project B","Vor Ort":"On site","<em>Zettel</em>Meier angerufen — 15 min?":"<em>Note</em>Called Meier — 15 min?","<em>Kalender</em>Do 14:00 vor Ort · Fahrt?":"<em>Calendar</em>Thu 2 pm on site · travel?","<em>Chat</em>„kurz reingeschaut, 10 min“":"<em>Chat</em>“had a quick look, 10 min”","<em>Notizbuch</em>3 × Auskunft, Dienstag":"<em>Notebook</em>3 × enquiries, Tuesday","vier Quellen, keine Summe":"four sources, no total","geleistet":"worked","abgerechnet":"billed","<u></u>nicht erfasst":"<u></u>never recorded","20 min am Tag &nbsp;·&nbsp; 220 Tage &nbsp;·&nbsp; 85 € die Stunde":"20 min a day &nbsp;·&nbsp; 220 days &nbsp;·&nbsp; €85 an hour","€ im Jahr":"€ a year"},"dock":{"Start":"Start","Problem":"Problem","Stichtag":"Deadline","Werkzeug":"Tool","Kasten":"Toolbox","Kontakt":"Contact","Zettel":"Note","Stunden":"Hours","Frist":"Deadline","Rechnung":"Invoice","E-Rechnung":"E-invoice","Bezahlt":"Paid","Person":"Person","Werkstatt":"Workshop"},"lang":"de"}</script>
+<script id="i18n" type="application/json">{"text":{"Ich bin <em>Maik Unverricht</em>.":"I am <em>Maik Unverricht</em>.","Ich baue Werkzeuge für kleine Betriebe — damit man sieht, was gerade läuft: welcher Auftrag wo steht, wo die Zeit hingeht, welche Rechnung noch offen ist. Alles im Browser, nichts zu installieren, die Daten bleiben im Betrieb.":"I build tools for small businesses — so you can see what is going on: where each job stands, where the hours go, which invoice is still unpaid. All in the browser, nothing to install, and the data stays with the business.","<b>Seit drei Jahren</b> baue ich maßgeschneiderte Software für kleine Unternehmen — damit Arbeitsschritte sichtbar und ausführbar werden und der Betrieb sich besser organisieren kann. Davor vierzehn Jahre Software, die im Fahrzeug funktionieren muss.":"<b>For three years</b> I have been building tailor-made software for small companies — so their working steps become visible and workable and the business can organise itself better. Before that, fourteen years of software that has to work inside a vehicle.","Unter anderem für":"Among others for","Nachricht schreiben":"Write a message","Nach rechts ziehen":"Slide to the right","Die Werkzeuge":"The tools","Sechs Bücher, die voneinander wissen":"Six books that know about each other","Jedes läuft für sich und ist für sich zu gebrauchen. Zusammen tragen sie einen Auftrag von der ersten Zusage bis zum abgelegten Beleg — was einmal erfasst ist, tippt niemand ein zweites Mal.":"Each one works on its own and is useful on its own. Together they carry a job from the first commitment to the filed receipt — whatever is entered once is never typed again.","Tippen Sie auf ein Buch, um zu sehen, wie es arbeitet. Jedes lässt sich auch gleich öffnen und ausprobieren.":"Tap a book to see how it works. Each one can also be opened and tried out right away.","Wie es arbeitet":"How it works","Trägt weiter an":"Hands on to","Und von dort zurück ins":"And from there back into the","Darunter liegt, was alle sechs brauchen: <strong>Kunden und Stammdaten</strong>. Kein eigenes Werkzeug, sondern der Boden — einmal gepflegt, überall dieselbe Anschrift, derselbe Stundensatz.":"Underneath sits what all six need: <strong>customers and master data</strong>. Not a tool of its own but the floor — maintained once, the same address and the same hourly rate everywhere.","Wer, was, zu welchem Satz":"Who, what, at what rate","Auftraggeber, Aufträge und Konditionen an einem Ort — alle anderen bedienen sich hier.":"Clients, jobs and terms in one place — everything else draws on this.","Ohne eine gepflegte Grundlage steht jede Rechnung auf Zuruf: Welcher Stundensatz galt noch mal? War die Anfahrt vereinbart? Das Auftragsbuch hält fest, was gilt — und alle anderen Bücher lesen dort nach.":"Without a kept foundation every invoice rests on hearsay: what was the rate again? Was travel included? The order book records what was agreed — and every other book reads it from there.","Auftraggeber anlegen":"Add the client","Name, Anschrift, Ansprechpartner. Einmal, nicht in jedem Dokument neu.":"Name, address, contact. Once, not again in every document.","Auftrag und Konditionen":"Job and terms","Was vereinbart ist: Satz, Pauschale, Fahrtkosten, Zahlungsziel.":"What was agreed: rate, flat fee, travel, payment terms.","Zeit und Geld kommen dazu":"Time and money join in","Was die anderen Bücher melden, steht am Auftrag: gebuchte Stunden, abgerechnete Beträge.":"What the other books report shows up on the job: hours booked, amounts invoiced.","<b>Was dabei herauskommt:</b> eine Grundlage, die stimmt — und an der man am Jahresende sieht, welcher Auftraggeber sich wirklich gelohnt hat.":"<b>What comes out of it:</b> a foundation that holds — and one that shows at year end which client was actually worth it.","Auftragsbuch öffnen":"Open the order book","Wo die Zeit hingeht":"Where the hours go","Arbeitszeiten stempeln, Kunden und Projekten zuordnen, auswerten.":"Clock working hours, assign them to clients and projects, evaluate.","Zwölf Minuten Auskunft am Telefon, danach gleich weiter. Abends weiß niemand mehr, ob es zehn waren oder zwanzig — und zu welchem Auftrag sie gehörten. Was nicht festgehalten wird, wird nicht bezahlt.":"Twelve minutes of advice on the phone, then straight on. By the evening nobody knows whether it was ten or twenty — or which job they belonged to. What is not recorded does not get paid.","Ein Griff, mehr nicht":"One move, no more","Anfangen, aufhören. Sekundengenau, auch für den Anruf zwischendurch.":"Start, stop. To the second, even for the call in between.","Auf Kunde und Auftrag buchen":"Book it to client and job","Die Buchung findet ihren Platz — Tätigkeit dazu, fertig.":"The entry finds its place — add the activity, done.","Woche und Stundenkonto":"Week and hour account","Was zusammenkam, was offen ist, was schon abgerechnet wurde.":"What added up, what is open, what has already been invoiced.","<b>Was dabei herauskommt:</b> ein Stundenkonto, dem man glauben kann — und eine Rechnung, die nicht geschätzt ist.":"<b>What comes out of it:</b> an hour account you can trust — and an invoice that is not an estimate.","Stempeluhr öffnen":"Open the time clock","Wo jeder Auftrag steht":"Where each job stands","Prozessschritt, verbrauchte Zeit und Budget je Auftrag — mit To-dos, Meilensteinen und Zeitstrahl.":"Stage, hours used and budget per job — with to-dos, milestones and a timeline.","„Wie weit sind wir denn?“ ist die Frage, die am häufigsten gestellt und am schlechtesten beantwortet wird. Hier ist der Auftrag ein Ding, das sichtbar durch seine Zustände wandert — kein Statusfeld in einem Formular.":"“How far along are we?” is the question asked most often and answered worst. Here the job is a thing that visibly travels through its states — not a status field in a form.","Der Schritt wandert":"The stage moves","Angefragt, zugesagt, in Arbeit, abgenommen — man sieht es, statt es zu lesen.":"Enquired, agreed, in progress, signed off — you see it instead of reading it.","To-dos und Meilensteine":"To-dos and milestones","Was noch zu tun ist, und wann es spätestens stehen muss.":"What is left to do, and when it has to stand at the latest.","Budget gegen Zeit":"Budget against hours","Was veranschlagt war, was verbraucht ist — nebeneinander, nicht in zwei Dateien.":"What was quoted, what has been used — side by side, not in two files.","<b>Was dabei herauskommt:</b> eine ehrliche Antwort auf die Frage nach dem Stand — und die Nachkalkulation gleich mit.":"<b>What comes out of it:</b> an honest answer about where things stand — and the margin calculation along with it.","Auftragsstatus öffnen":"Open the job status","Was wann fällig ist":"What is due when","Termine, Fristen und Meilensteine je Auftrag auf einem Zeitstrahl — mit Export in den eigenen Kalender.":"Appointments, deadlines and milestones per job on one timeline — with export to your own calendar.","Fristen stehen selten dort, wo man sie sucht: eine im Kalender, eine im Vertrag, eine im Kopf. Das Terminbuch legt sie an den Auftrag, zu dem sie gehören, und holt sich die Meilensteine aus dem Auftragsstatus dazu.":"Deadlines are rarely where you look for them: one in the calendar, one in the contract, one in your head. The appointment book puts them on the job they belong to and pulls in the milestones from the job status.","Termin anlegen":"Add an appointment","Eigene Termine und Wiedervorlagen, direkt am Auftrag.":"Your own dates and follow-ups, right on the job.","Fristen laufen mit":"Deadlines come along","Was im Auftragsstatus als Meilenstein steht, erscheint hier von selbst.":"Whatever stands as a milestone in the job status appears here by itself.","In den eigenen Kalender":"Into your own calendar","Als ICS heraus — der Termin steht da, wo man ohnehin hinschaut.":"Out as ICS — the date sits where you look anyway.","<b>Was dabei herauskommt:</b> ein Zeitstrahl je Auftrag, auf dem nichts mehr hinten runterfällt.":"<b>What comes out of it:</b> a timeline per job where nothing slips off the back any more.","Terminbuch öffnen":"Open the appointment book","Vom Stundenkonto zum Geld":"From hours to money","Rechnung aus gebuchter Zeit: Entwurf, Festschreibung, offene Posten — als Druck oder als E-Rechnung.":"Invoice from booked hours: draft, commit, unpaid items — as print or as an e-invoice.","Die Rechnung ist der Punkt, an dem sich entscheidet, ob die Arbeit bezahlt wird. Hier wird sie nicht getippt, sondern erzeugt — aus dem, was die Stempeluhr gebucht und das Auftragsbuch vereinbart hat.":"The invoice is where it is decided whether the work gets paid. Here it is not typed but generated — from what the time clock booked and the order book agreed.","Entwurf aus gebuchter Zeit":"Draft from booked hours","Positionen, Satz, Steuer — aus den Buchungen zusammengestellt.":"Line items, rate, tax — assembled from the entries.","Festschreiben":"Commit it","Nummer vergeben, nicht mehr änderbar. Was raus ist, ist raus.":"Number assigned, no longer editable. What is out is out.","Offene Posten":"Unpaid items","Wer hat bezahlt, wer nicht, seit wann — die Frage, die über die Liquidität entscheidet.":"Who has paid, who has not, since when — the question that decides cash flow.","<b>Was dabei herauskommt:</b> eine Rechnung zum Drucken oder als Factur-X — und die Stempeluhr weiß danach, was bereits abgerechnet ist.":"<b>What comes out of it:</b> an invoice to print or as Factur-X — and afterwards the time clock knows what has already been billed.","Rechnungsbuch öffnen":"Open the invoice book","Was reinkommt, nicht nur was rausgeht":"What comes in, not only what goes out","Eingangsbelege sammeln, auswerten und nach Rubrik ablegen — mit offenen Rechnungen und Steuerpaket.":"Collect incoming receipts, evaluate them and file them by category — with unpaid bills and a tax bundle.","Ohne die Ausgaben gibt es keine ehrliche Nachkalkulation — und am Jahresende keinen ruhigen Abend. Das Belegbuch nimmt den Beleg an, wenn er anfällt, und sortiert ihn dorthin, wo ihn der Steuerberater sucht.":"Without the costs there is no honest margin — and no quiet evening at year end. The receipt book takes the receipt when it arrives and files it where the accountant will look for it.","Hineinwerfen":"Drop it in","Foto, PDF, Papier — der Beleg landet sofort im Buch, nicht im Schuhkarton.":"Photo, PDF, paper — the receipt lands in the book at once, not in a shoebox.","Rubrik und Zahlstatus":"Category and payment","Wohin er gehört und ob er schon bezahlt ist — in der Sprache der Steuererklärung.":"Where it belongs and whether it is paid — in the language of the tax return.","Steuerpaket fürs Jahr":"Tax bundle for the year","Alles beisammen, nach Rubrik geordnet, zur Übergabe fertig.":"All together, sorted by category, ready to hand over.","<b>Was dabei herauskommt:</b> eine Ablage, in der nichts mehr gesucht wird — und ein Jahresabschluss, der an einem Nachmittag übergeben ist.":"<b>What comes out of it:</b> a filing system where nothing is searched for any more — and a year end handed over in a single afternoon.","Belegbuch öffnen":"Open the receipt book","Wie ich arbeite":"How I work","Eine Person, kein Investor":"One person, no investors","Was hier gebaut wird, muss funktionieren, nicht wachsen. Es gibt keinen Plan, der Zehntausend Kunden braucht, damit die Rechnung aufgeht — deshalb darf ein Werkzeug auch klein bleiben, wenn es für seine Aufgabe reicht.":"What gets built here has to work, not scale. There is no plan that needs ten thousand customers to add up — which is why a tool may stay small when small is enough for its job.","Wofür ich stehe":"What I stand for","Woher das kommt":"Where this comes from","<b>Sichtbar</b>Ein Vorgang ist ein Ding, das man sieht — kein Statusfeld":"<b>Visible</b>A job is a thing you can see — not a status field","<b>Anfassbar</b>Ziehen und schieben statt Eingabemaske":"<b>Hands-on</b>Drag and move instead of filling in a form","<b>Sofort</b>Jede Änderung zeigt gleich ihre Folge":"<b>Immediate</b>Every change shows its effect right away","<b>Klartext</b>„offen“ und „bezahlt“ — nicht „Status 3“":"<b>Plain words</b>“open” and “paid” — not “status 3”","<b>14+ Jahre</b>Embedded-Software, die im Fahrzeug laufen muss":"<b>14+ years</b>Embedded software that has to run inside a vehicle","<b>Fachgebiet</b>Abgasnachbehandlung und Diagnose, Serienentwicklung":"<b>Field</b>Exhaust aftertreatment and diagnostics, series development","<b>Zuletzt</b>Product Owner — Anforderungen, Termine, Abnahme":"<b>Most recently</b>Product owner — requirements, deadlines, sign-off","<b>Ausbildung</b>M.Eng. Electronic Systems Engineering":"<b>Education</b>M.Eng. Electronic Systems Engineering","Kontakt":"Contact","Erzählen Sie mir, was heute von Hand läuft.":"Tell me what still runs by hand.","Zwei Sätze genügen: welcher Schritt jede Woche Zeit frisst und wie er heute erledigt wird. Ich antworte innerhalb von zwei Tagen — und sage auch, wenn ein Werkzeug von der Stange besser passt als etwas Gebautes.":"Two sentences will do: which step eats time every week, and how it gets done today. I reply within two days — and I will say so if something off the shelf suits you better than something built.","Antwort in zwei Tagen":"Reply within two days","Kein Vertrieb, kein Newsletter":"No sales calls, no newsletter","Erstgespräch kostet nichts":"First conversation is free","Tippen – oder die Kugel ziehen":"Tap — or drag the bead","© 2026 Werkbank Unverricht · Maik Unverricht":"© 2026 Werkbank Unverricht · Maik Unverricht","<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Datenschutz</a>":"<a href=\"impressum.html\">Impressum</a> · <a href=\"datenschutz.html\">Privacy</a> <span style=\"opacity:.6\">(German)</span>"},"dock":{"Start":"Start","Werkzeuge":"Tools","Person":"Person","Kontakt":"Contact"},"lang":"de"}</script>
 <!--/I18N-->
 <script>
 /* ================================================================
@@ -1587,7 +1191,7 @@ html[data-theme="light"]{
 /* ================================================================
    1 · KALIBRIERUNG
    Hier und nur hier stehen die Zahlen, an denen man dreht.
-   Zum Ausprobieren im Browser: WB.ring.tiefe = .4; WB.neu();
+   Zum Ausprobieren im Browser: WB.regal.oeffnenDauer = 900; WB.neu();
    Was das Aussehen betrifft (Farben, Maße, Abstände), steht im
    Stilblock ganz oben in der Seite unter „KALIBRIERUNG · AUSSEHEN".
    ================================================================ */
@@ -1629,66 +1233,17 @@ var WB = {
     sperreNotaus: 12000
   },
 
-  /* -- Der rote Faden: das Werkstück wandert am linken Rand mit -- */
-  faden: {
-    von:     14,   /* Höhe am Seitenanfang, in vh */
-    spanne:  72,   /* wie weit es bis zum Seitenende läuft */
-    drehung:180    /* wie weit es sich dabei dreht, in Grad */
-  },
 
-  /* -- Zeitskala: die drei Szenen von Problem, Werkzeug, Stichtag -- */
-  zeitskala: {
-    szeneEin:     0.07,  /* Anteil der Szene, über den sie aufblendet */
-    szeneAus:     0.93,  /* ab hier blendet sie wieder ab */
-    inhaltVon:    0.04,  /* Fenster, in dem der Inhalt der Szene entsteht */
-    inhaltBis:    0.62,
-    szeneSchub:   30,    /* wie weit die Szene von unten nachrückt, in px */
-    achseTempo:   760,   /* wie schnell die Zeitachse im Hintergrund zieht */
-    achseFein:    380,
-    farbeHaltVon: 0.34,  /* jede Farbe steht eine Weile für sich, */
-    farbeHaltBis: 0.68,  /* gewechselt wird in der Mitte */
-    balkenSchritt:0.10, balkenDauer:0.34,
-    zeileSchritt: 0.09,  zeileDauer: 0.30, zeileWeg: 9,
-    hakenStart:   0.06,  hakenSchritt:0.15, hakenDauer:0.20,
-    stufeSchritt: 0.10,  stufeDauer: 0.34,  stufeWeg: 12,
-    bildDauer:    0.16,  bildWeg: 11,      /* Auftauchen/Verschwinden der Bilder */
-    riegelStart:  0.10,  riegelSchritt:0.14, riegelDauer:0.42,
-    zahlVon:      0.54,  zahlBis: 0.92,    /* die mitzählende Summe */
-    summeVon:     0.55,  summeBis:0.85, summeWeg:10,
-    notizVon:     0.62,  notizBis:0.88,
-    xmlVon:       0.66,  xmlBis:  0.90, xmlWeg: 9,
-    stempelVon:   0.88,  stempelBis:1.00,
-    nachmessen:   400    /* nach so vielen ms noch einmal messen (ms) */
-  },
+  /* -- Allgemein -- */
+  nachmessen: 400,   /* nach so vielen ms noch einmal messen (ms) */
 
-  /* -- Der gläserne Koffer im Ring -- */
-  ring: {
-    mitteHoch:   0.44,  /* Höhe des Ringmittelpunkts in der Bühne */
-    breite:      0.352, /* Halbmesser quer, Anteil der Bühnenbreite */
-    tiefe:       0.295, /* Halbmesser hoch, Anteil der Bühnenhöhe */
-    kleinstmass: 0.50,  /* Größe eines Klötzchens ganz hinten */
-    blassHinten: 0.26,  /* Deckkraft ganz hinten */
-    unschaerfeAb:0.52,  /* ab dieser Tiefe wird unscharf */
-    unschaerfe:  3.4,   /* wie stark, in px */
-    schriftWeg:  9,     /* wie weit die Beschreibung nachrückt */
-    fachFuellung:0.30,  /* wie hell das Fach im Koffer aufleuchtet */
-    fachRand:    0.72,
-    fachSchein:  0.55,
-    schleier:    0.20,  /* Stärke des Farbfelds hinter dem Koffer */
-    /* Reihenfolge auf dem Ring; die Farbe gehört zum Klötzchen */
-    farben: ['242,179,61', '238,142,106', '111,182,232', '99,217,196'],
-    faecher: [0, 1, 2, 3]   /* welches Fach im Koffer zu welchem Klötzchen gehört */
-  },
-
-  /* -- Der Bogen mit den gebauten Werkzeugen -- */
-  bogen: {
-    neigung:    2.3,  /* Grad Kippung je Karte Abstand zur Mitte */
-    senke:      9,    /* px Absacken je Abstand zum Quadrat */
-    schrumpf:   0.035,/* Verkleinerung je Abstand */
-    blass:      0.17, /* Deckkraftverlust je Abstand */
-    maxAbstand: 3,    /* weiter draußen ändert sich nichts mehr */
-    zugSchwelle:3,    /* ab so vielen px gilt es als Ziehen, nicht als Klick */
-    randLuft:   4     /* Toleranz für „ganz links" / „ganz rechts" */
+  /* -- Das Regal: die sechs Werkzeuge und ihre Geschichten -- */
+  regal: {
+    nurEines:     true,  /* true = beim Aufklappen schließt sich das vorige */
+    oeffnenDauer: 620,   /* wie lange die Geschichte aufklappt (ms) */
+    stufeVersatz:  90,   /* Versatz zwischen den drei Stationen (ms) */
+    randUnten:    110,   /* so viel Luft soll unter der Geschichte bleiben */
+    nachruecken:  120    /* Zuschlag, falls das Aufklappen kein Ende meldet (ms) */
   },
 
   /* -- Zum Schreiben ziehen -- */
@@ -1791,7 +1346,7 @@ function wennGesetzt(fn){
   fn();
   addEventListener('load', fn);
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fn); }
-  setTimeout(fn, WB.zeitskala.nachmessen);
+  setTimeout(fn, WB.nachmessen);
 }
 
 var resizeJobs=[], resizeTimer=null;
@@ -1928,7 +1483,6 @@ function Dock(){
     return best;
   }
 
-  var piece=byId('piece'), pieceLabel=byId('pieceLabel');
   function setzen(i, hinfahren){
     if(i<0||i>=btns.length) return;
     var anders = i!==active || !bead.firstChild;
@@ -1939,7 +1493,6 @@ function Dock(){
     nameEl.textContent=b.dataset.label;
     bead.setAttribute('aria-valuenow', i+1);
     bead.setAttribute('aria-valuetext', b.dataset.label);
-    if(pieceLabel){ pieceLabel.textContent = b.dataset.piece; }
     if(anders){
       bead.innerHTML = b.querySelector('svg').outerHTML;
       welle();
@@ -2020,14 +1573,6 @@ function Dock(){
       var i=folge.indexOf(bestId);
       if(i>-1 && i!==active){ setzen(i,false); ziel=centers[i]; feder(); }
     }
-    if(piece){
-      var F=WB.faden;
-      var p=cl(root.scrollTop/((root.scrollHeight-innerHeight)||1));
-      var y=F.von+p*F.spanne;
-      piece.style.top=y+'vh';
-      pieceLabel.style.top=y+'vh';
-      piece.style.transform='translateY(-50%) rotate('+(45+p*F.drehung).toFixed(1)+'deg)';
-    }
   }
 
   /* ---- Farbwelle, wenn die Station wechselt ---- */
@@ -2053,407 +1598,74 @@ function Dock(){
 
 
 /* ----------------------------------------------------------------
-   Zeitskala
-   Drei Abschnitte benutzen sie: das Problem, das erste Werkzeug und
-   die Stufen der E-Rechnung. Jede Szene hängt direkt an der Scroll-
-   position; der Inhalt entsteht darin nach festen Anteilen.
+   Das Regal
+   Jede Karte klappt ihre Geschichte an Ort und Stelle auf. Die drei
+   Stationen kommen gestaffelt nach, damit man dem Weg folgt statt
+   eine Wand Text zu sehen. Standardmäßig ist nur eine offen.
    ---------------------------------------------------------------- */
-function Zeitskala(){
-  var K=WB.zeitskala;
-  var flows=$$('.flow');
-  if(!flows.length) return;
-  if(reduce){ root.classList.add('no-pin'); return; }
-
-  /* Wie viele Monate liegen zwischen heute und einem Stichtag */
-  function monateBis(d){
-    var jetzt=new Date();
-    return (d.getFullYear()-jetzt.getFullYear())*12 + (d.getMonth()-jetzt.getMonth());
-  }
-  function restText(el){
-    var teile=(el.getAttribute('data-date')||'').split('.');
-    if(teile.length!==3) return '';
-    var d=new Date(+teile[2], +teile[1]-1, +teile[0]);
-    var m=monateBis(d), en=istEnglisch();
-    if(m<=0){
-      m=-m;
-      if(m<1) return en?'in force since this month':'seit diesem Monat in Kraft';
-      return en ? ('in force for <b>'+m+'</b> month'+(m===1?'':'s'))
-                : ('seit <b>'+m+'</b> Monat'+(m===1?'':'en')+' in Kraft');
-    }
-    return en ? ('in <b>'+m+'</b> month'+(m===1?'':'s')) : ('in <b>'+m+'</b> Monaten');
-  }
-  /* Beim Sprachwechsel werden die Monatsangaben neu geschrieben */
-  window.__setLang=function(){
-    $$('.fleft').forEach(function(el){ el.innerHTML=restText(el); });
-  };
-
-  flows.forEach(function(flow){
-    var box=$('.fscenes',flow), fill=$('.ffill',flow),
-        wash=$('.wash',flow), ticks=$('.ticks',flow);
-    var scenes=$$('.fs',flow), dots=$$('.fdots b',flow), whens=$$('.fwhen span',flow);
-    if(!scenes.length || !box) return;
-    var N=scenes.length, dran=-1;
-
-    var COL=(flow.getAttribute('data-col')||'99,217,196|242,179,61|111,182,232')
-            .split('|').map(function(c){ return c.split(',').map(Number); });
-    function farbe(p){
-      var t=p*(COL.length-1), i=Math.min(COL.length-2, Math.floor(t)), f=t-i;
-      f = f<=K.farbeHaltVon ? 0
-        : (f>=K.farbeHaltBis ? 1 : (f-K.farbeHaltVon)/(K.farbeHaltBis-K.farbeHaltVon));
-      f = soft(f);
-      var a=COL[i], b=COL[i+1];
-      return [Math.round(a[0]+(b[0]-a[0])*f),
-              Math.round(a[1]+(b[1]-a[1])*f),
-              Math.round(a[2]+(b[2]-a[2])*f)];
-    }
-
-    var S=scenes.map(function(el){
-      var rest=$('.fleft',el);
-      if(rest){ rest.innerHTML=restText(rest); }
-      return { el:el,
-        balken:$$('.fbar',el),      /* die Woche in Säulen */
-        zeilen:$$('.frow',el),      /* die Rechnungszeilen */
-        haken :$$('.fchk',el),      /* die Prüfliste vor dem Versand */
-        stufen:$$('[data-rise]',el),/* alles, was der Reihe nach aufsteigt */
-        bilder:$$('.pz',el),        /* Auftauchen und Verschwinden */
-        riegel:$$('.hb',el),        /* wachsende Querbalken */
-        zahlen:$$('.cnum',el),      /* mitzählende Summen */
-        summe :$('.ftot',el), notiz:$('.fnote',el),
-        xml   :$('.fxml',el), stempel:$('.fstamp',el),
-        sicht :-1 };
-    });
-
-    /* Alle Momente liegen übereinander — die Kulisse bekommt die Höhe
-       des längsten, sonst springt der Inhalt bei jedem Wechsel. */
-    function messen(){
-      var h=0;
-      scenes.forEach(function(el){ h=Math.max(h, el.offsetHeight); });
-      if(h){ box.style.height=h+'px'; }
-    }
-
-    function inhalt(s, u){
-      var k, l;
-      for(k=0;k<s.balken.length;k++){
-        l=ramp(u, k*K.balkenSchritt, k*K.balkenSchritt+K.balkenDauer);
-        s.balken[k].firstElementChild.style.opacity=l.toFixed(3);
-        s.balken[k].lastElementChild.style.height=
-          (parseFloat(s.balken[k].style.getPropertyValue('--h'))*outCubic(l)).toFixed(2)+'%';
-      }
-      for(k=0;k<s.zeilen.length;k++){
-        l=soft(ramp(u, k*K.zeileSchritt, k*K.zeileSchritt+K.zeileDauer));
-        s.zeilen[k].style.opacity=l.toFixed(3);
-        s.zeilen[k].style.transform='translateY('+((1-l)*K.zeileWeg).toFixed(1)+'px)';
-      }
-      for(k=0;k<s.haken.length;k++){
-        var von=K.hakenStart+k*K.hakenSchritt;
-        l=soft(ramp(u, von, von+K.hakenDauer));
-        var c=s.haken[k], ring=c.firstElementChild;
-        c.style.opacity=(.3+.7*l).toFixed(3);
-        ring.style.borderColor='rgba(99,217,196,'+(.16+.84*l).toFixed(3)+')';
-        ring.style.background='rgba(99,217,196,'+(.14*l).toFixed(3)+')';
-        ring.firstElementChild.style.strokeDashoffset=(15*(1-l)).toFixed(2);
-      }
-      for(k=0;k<s.stufen.length;k++){
-        var el=s.stufen[k], r=+el.getAttribute('data-rise');
-        l=soft(ramp(u, r*K.stufeSchritt, r*K.stufeSchritt+K.stufeDauer));
-        el.style.opacity=l.toFixed(3);
-        el.style.transform='translateY('+((1-l)*K.stufeWeg).toFixed(1)+'px)';
-      }
-      /* Auftauchen und wieder Verschwinden: data-at sagt wann, data-gone
-         wann es wieder weg ist. Genau das ist die Aussage der Szene. */
-      for(k=0;k<s.bilder.length;k++){
-        var pe=s.bilder[k];
-        var a0=parseFloat(pe.getAttribute('data-at'))||0;
-        var weg=pe.getAttribute('data-gone');
-        l=soft(ramp(u, a0, a0+K.bildDauer));
-        if(weg!==null){ l*= (1-soft(ramp(u, parseFloat(weg), parseFloat(weg)+K.bildDauer))); }
-        pe.style.opacity=l.toFixed(3);
-        if(pe.hasAttribute('data-up')){
-          pe.style.transform='translateY('+((1-l)*K.bildWeg).toFixed(1)+'px)';
-        }
-      }
-      for(k=0;k<s.riegel.length;k++){
-        var vonR=K.riegelStart+k*K.riegelSchritt;
-        l=outCubic(ramp(u, vonR, vonR+K.riegelDauer));
-        s.riegel[k].style.width=
-          (parseFloat(s.riegel[k].style.getPropertyValue('--w'))*l).toFixed(2)+'%';
-      }
-      for(k=0;k<s.zahlen.length;k++){
-        var ce=s.zahlen[k], bis=+ce.getAttribute('data-to');
-        ce.textContent=Math.round(bis*outCubic(ramp(u,K.zahlVon,K.zahlBis)))
-          .toLocaleString(istEnglisch()?'en-US':'de-DE');
-      }
-      if(s.summe){
-        l=soft(ramp(u,K.summeVon,K.summeBis));
-        s.summe.style.opacity=l.toFixed(3);
-        s.summe.style.transform='translateY('+((1-l)*K.summeWeg).toFixed(1)+'px)';
-      }
-      if(s.notiz){ s.notiz.style.opacity=soft(ramp(u,K.notizVon,K.notizBis)).toFixed(3); }
-      if(s.xml){
-        l=soft(ramp(u,K.xmlVon,K.xmlBis));
-        s.xml.style.opacity=l.toFixed(3);
-        s.xml.style.transform='translateY('+((1-l)*K.xmlWeg).toFixed(1)+'px)';
-      }
-      if(s.stempel){ s.stempel.style.opacity=soft(ramp(u,K.stempelVon,K.stempelBis)).toFixed(3); }
-    }
-
-    function stellen(){
-      var p=fortschritt(flow);
-
-      /* Hintergrund: Achse zieht vorbei, Farbfeld wandert und wechselt */
-      var c=farbe(p), rgb=c[0]+','+c[1]+','+c[2];
-      ticks.style.backgroundPosition=
-        (-p*K.achseTempo).toFixed(1)+'px 0,'+(-p*K.achseFein).toFixed(1)+'px 0';
-      wash.style.background='radial-gradient(52% 50% at '+(12+p*74).toFixed(1)+'% '+
-        (44+Math.sin(p*Math.PI)*12).toFixed(1)+'%, rgba('+rgb+',.5) 0%, rgba('+rgb+',0) 74%)';
-      fill.style.width=(p*100).toFixed(2)+'%';
-      fill.style.background='rgb('+rgb+')';
-
-      var x=p*N, akt=0, best=-1;
-      for(var i=0;i<N;i++){
-        var s=S[i], t=x-i;
-        /* Der vorige Moment ist ganz weg, bevor der nächste anfängt. */
-        var op = (i===0)   ? 1-ramp(t,K.szeneAus,1)
-               : (i===N-1) ? ramp(t,0,K.szeneEin)
-                           : Math.min(ramp(t,0,K.szeneEin), 1-ramp(t,K.szeneAus,1));
-        op=soft(cl(op));
-        if(op!==s.sicht){
-          s.sicht=op;
-          s.el.style.opacity=op.toFixed(3);
-          s.el.style.visibility = op>.004 ? 'visible' : 'hidden';
-        }
-        if(op>.004){
-          s.el.style.transform='translateY('+((0.42-cl(t))*K.szeneSchub).toFixed(1)+'px)';
-          inhalt(s, cl(ramp(t,K.inhaltVon,K.inhaltBis)));
-        }
-        if(op>best){ best=op; akt=i; }
-      }
-
-      if(akt!==dran){
-        dran=akt;
-        dots.forEach(function(d,k){ d.classList.toggle('on', k===akt); });
-        whens.forEach(function(w,k){ w.classList.toggle('on', k===akt); });
-      }
-      dots.forEach(function(d,k){ d.style.background = k<=akt ? 'rgb('+rgb+')' : ''; });
-    }
-
-    function alles(){ messen(); stellen(); }
-    beimScrollen(stellen);
-    beimUmbauen(alles);
-    neuRechnen.push(alles);
-    wennGesetzt(alles);
-  });
-}
-
-
-/* ----------------------------------------------------------------
-   Der gläserne Koffer im Ring
-   Vier Klötzchen laufen auf einer liegenden Ellipse. Die Scroll-
-   position ist der Drehwinkel. Wer vorn steht, wird groß, öffnet
-   seine Beschreibung und lässt sein Fach im Koffer aufleuchten.
-   ---------------------------------------------------------------- */
-function Ring(){
-  var K=WB.ring;
-  var wrap=byId('ringwrap');
-  if(!wrap) return;
-  var scene=byId('ringScene'), glow=byId('ringGlow'), orbit=byId('ringOrbit'),
-      hinten=byId('orbBack'), vorne=byId('orbFront'), box=byId('ringPanels');
-  var texte =$$('.rp', wrap),
-      kloetze=$$('.brick', scene),
-      faecher=$$('.slot', scene),
-      dots   =$$('.fdots b', wrap),
-      whens  =$$('.ring-when span', wrap),
-      fill   =$('.ffill', wrap);
-  var N=kloetze.length, dran=-1, TAU=Math.PI*2;
-  if(reduce || !N) return;      /* ohne Bewegung zeigt .no-pin alle vier nebeneinander */
-
-  /* Alle Beschreibungen liegen übereinander — die Bühne bekommt die Höhe
-     der längsten, sonst springt die Leiste darunter bei jedem Wechsel. */
-  function messen(){
-    var h=0;
-    texte.forEach(function(el){ h=Math.max(h, el.offsetHeight); });
-    if(h){ box.style.height=h+'px'; }
-  }
-
-  function masse(){
-    var w=scene.clientWidth, h=scene.clientHeight;
-    return {w:w, h:h, cx:w/2, cy:h*K.mitteHoch, rx:w*K.breite, ry:h*K.tiefe};
-  }
-
-  function bahn(g){
-    orbit.setAttribute('viewBox','0 0 '+g.w+' '+g.h);
-    var l=(g.cx-g.rx).toFixed(1), y=g.cy.toFixed(1), d=(g.rx*2).toFixed(1);
-    hinten.setAttribute('d','M'+l+' '+y+'a'+g.rx.toFixed(1)+' '+g.ry.toFixed(1)+' 0 0 1 '+d+' 0');
-    vorne .setAttribute('d','M'+l+' '+y+'a'+g.rx.toFixed(1)+' '+g.ry.toFixed(1)+' 0 0 0 '+d+' 0');
-  }
-
-  function stellen(){
-    var p=fortschritt(wrap);
-    var g=masse();
-    bahn(g);
-
-    var best=0, bd=-1;
-    for(var i=0;i<N;i++){
-      /* Vorn ist unten (90°). Über die volle Strecke kommt jeder
-         Baustein genau einmal an die Reihe. */
-      var th=Math.PI/2 + i*(TAU/N) - p*TAU*(N-1)/N;
-      var x=g.cx+g.rx*Math.cos(th), y=g.cy+g.ry*Math.sin(th);
-      var vorn=(Math.sin(th)+1)/2;                 /* 1 = ganz vorn, 0 = ganz hinten */
-      var s=K.kleinstmass+(1-K.kleinstmass)*vorn;
-      var b=kloetze[i];
-      b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) '+
-                        'translate(-50%,-50%) scale('+s.toFixed(3)+')';
-      b.style.opacity=(K.blassHinten+(1-K.blassHinten)*vorn).toFixed(3);
-      b.style.zIndex=String(Math.round(vorn*100));
-      b.style.filter = vorn<K.unschaerfeAb
-        ? 'blur('+((K.unschaerfeAb-vorn)*K.unschaerfe).toFixed(2)+'px)' : '';
-
-      /* Winkelabstand zur vordersten Stelle: daraus Beschreibung und Fach */
-      var dth=Math.abs(((th-Math.PI/2)%TAU+TAU+Math.PI)%TAU-Math.PI);
-      var op=soft(cl(1-dth/(Math.PI/N)));
-      var pa=texte[i];
-      pa.style.opacity=op.toFixed(3);
-      pa.style.visibility = op>.004 ? 'visible' : 'hidden';
-      pa.style.transform='translateY('+((1-op)*K.schriftWeg).toFixed(1)+'px)';
-
-      var f=faecher[K.faecher[i]], c=K.farben[i];
-      f.style.background ='rgba('+c+','+(0.03+K.fachFuellung*op).toFixed(3)+')';
-      f.style.borderColor='rgba('+c+','+(0.14+K.fachRand*op).toFixed(3)+')';
-      f.style.borderStyle= op>.5 ? 'solid' : 'dashed';
-      f.style.boxShadow  = op>.02
-        ? '0 0 14px -2px rgba('+c+','+(K.fachSchein*op).toFixed(3)+')' : 'none';
-
-      if(vorn>bd){ bd=vorn; best=i; }
-    }
-
-    var acc=K.farben[best];
-    glow.style.background='radial-gradient(closest-side,rgba('+acc+','+K.schleier+'),transparent 74%)';
-    if(fill){ fill.style.width=(p*100).toFixed(2)+'%'; fill.style.background='rgb('+acc+')'; }
-    dots.forEach(function(el,k){
-      el.classList.toggle('on', k===best);
-      el.style.background = k<=best ? 'rgb('+acc+')' : '';
-    });
-    if(best!==dran){
-      dran=best;
-      whens.forEach(function(el,k){ el.classList.toggle('on', k===best); });
-    }
-  }
-
-  function alles(){ messen(); stellen(); }
-  beimScrollen(stellen);
-  beimUmbauen(alles);
-  neuRechnen.push(alles);
-  wennGesetzt(alles);
-}
-
-
-/* ----------------------------------------------------------------
-   Der Bogen mit den gebauten Werkzeugen
-   Die Karten liegen aufgefächert wie in der Hand: wie weit eine
-   Karte von der Mitte weg ist, entscheidet über Neigung, Tiefe und
-   Deckkraft. Alles hängt an der Scrollposition der Leiste.
-   ---------------------------------------------------------------- */
-function Bogen(){
-  var K=WB.bogen;
-  var track=byId('arcTrack');
-  if(!track) return;
-  var karten=$$('.pc', track);
+function Regal(){
+  var K=WB.regal;
+  var karten=$$('.pw');
   if(!karten.length) return;
-  var zurueck=byId('arcPrev'), vor=byId('arcNext'),
-      balken=byId('arcThumb'), zaehler=byId('arcCount');
-  var vorn=-1;
 
-  function zwei(n){ return (n<10?'0':'')+n; }
-  function schrittweite(){
-    return karten.length>1
-      ? (karten[1].getBoundingClientRect().left-karten[0].getBoundingClientRect().left)
-      : 260;
-  }
+  root.style.setProperty('--wb-t-auf', (K.oeffnenDauer/1000)+'s');
 
-  function stellen(){
-    var r=track.getBoundingClientRect(), mitte=r.left+r.width/2;
-    var step=schrittweite()||260;
-    var best=0, bd=Infinity;
-    karten.forEach(function(c,i){
-      var cr=c.getBoundingClientRect(), d=(cr.left+cr.width/2-mitte)/step;
-      var ad=Math.min(Math.abs(d), K.maxAbstand);
-      if(Math.abs(d)<bd){ bd=Math.abs(d); best=i; }
-      if(!reduce){
-        var k=Math.max(-K.maxAbstand, Math.min(K.maxAbstand, d));
-        c.style.transform='translateY('+(k*k*K.senke).toFixed(1)+'px) '+
-                          'rotate('+(k*K.neigung).toFixed(2)+'deg) '+
-                          'scale('+(1-ad*K.schrumpf).toFixed(3)+')';
+  karten.forEach(function(pw){
+    var kopf=$('.pw-kopf', pw), story=$('.pw-story', pw);
+    if(!kopf||!story) return;
+
+    /* Die Stationen bekommen ihren Versatz aus der Kalibrierung */
+    $$('.pw-weg > li', pw).forEach(function(li,i){
+      li.style.setProperty('--d', (i*K.stufeVersatz)+'ms');
+    });
+
+    function setzen(auf){
+      pw.classList.toggle('auf', auf);
+      kopf.setAttribute('aria-expanded', auf ? 'true' : 'false');
+    }
+
+    kopf.addEventListener('click', function(){
+      var warOffen = pw.classList.contains('auf');
+      if(K.nurEines && !warOffen){
+        karten.forEach(function(a){
+          if(a!==pw && a.classList.contains('auf')){
+            a.classList.remove('auf');
+            $('.pw-kopf', a).setAttribute('aria-expanded','false');
+          }
+        });
       }
-      c.style.opacity=(1-ad*K.blass).toFixed(3);
+      setzen(!warOffen);
+      if(warOffen) return;
+
+      /* Liegt die Geschichte unter dem Bildrand, rückt die Seite nach —
+         aber erst, wenn sie ihre Höhe hat. */
+      /* Erst nachrücken, wenn die Geschichte ihre volle Höhe hat —
+         sonst schiebt die Seite gegen ein Ziel, das noch wächst. */
+      var erledigt=false;
+      function nachruecken(){
+        if(erledigt) return; erledigt=true;
+        story.removeEventListener('transitionend', beiEnde);
+        var r=pw.getBoundingClientRect();
+        var passtGanz = r.height < innerHeight-K.randUnten;
+        if(passtGanz && r.bottom > innerHeight-K.randUnten){
+          /* kurze Geschichte: nach oben schieben, bis sie ganz dasteht */
+          pw.scrollIntoView({behavior: reduce?'auto':'smooth', block:'end'});
+        } else if(!passtGanz || r.top < 0){
+          /* lange Geschichte: an ihren Anfang, von dort liest man weiter */
+          pw.scrollIntoView({behavior: reduce?'auto':'smooth', block:'start'});
+        }
+      }
+      function beiEnde(e){ if(e.target===story) nachruecken(); }
+      story.addEventListener('transitionend', beiEnde);
+      setTimeout(nachruecken, reduce ? 0 : K.oeffnenDauer + K.nachruecken);
     });
-    if(best!==vorn){
-      vorn=best;
-      karten.forEach(function(c,i){ c.classList.toggle('is-front', i===best); });
-      if(zaehler){ zaehler.textContent=zwei(best+1)+' / '+zwei(karten.length); }
-    }
-    var max=track.scrollWidth-track.clientWidth;
-    var p=max>1 ? track.scrollLeft/max : 0;
-    if(balken){
-      var w=Math.max(12, 100/karten.length*1.6);
-      balken.style.width=w+'%';
-      balken.style.left=(p*(100-w)).toFixed(2)+'%';
-    }
-    if(zurueck){ zurueck.disabled = track.scrollLeft < K.randLuft; }
-    if(vor){ vor.disabled = track.scrollLeft > max-K.randLuft; }
-  }
-
-  function gehe(richtung){
-    track.scrollBy({left:richtung*schrittweite(), behavior: reduce?'auto':'smooth'});
-  }
-  if(zurueck){ zurueck.addEventListener('click', function(){ gehe(-1); }); }
-  if(vor){ vor.addEventListener('click', function(){ gehe(1); }); }
-
-  /* Mit der Maus lässt sich die Reihe direkt schieben */
-  var unten=false, sx=0, sl=0, bewegt=false;
-  track.addEventListener('pointerdown', function(e){
-    if(e.pointerType==='touch') return;    /* auf dem Finger reicht das native Scrollen */
-    unten=true; bewegt=false; sx=e.clientX; sl=track.scrollLeft;
-    track.classList.add('is-drag');
   });
-  track.addEventListener('pointermove', function(e){
-    if(!unten) return;
-    var d=e.clientX-sx;
-    if(Math.abs(d)>K.zugSchwelle){ bewegt=true; }
-    track.scrollLeft=sl-d;
-  });
-  function loslassen(){
-    if(!unten) return;
-    unten=false; track.classList.remove('is-drag');
-    if(!bewegt) return;
-    /* auf die nächste Karte einrasten */
-    var r=track.getBoundingClientRect(), mitte=r.left+r.width/2, bd=Infinity, b=null;
-    karten.forEach(function(c){
-      var cr=c.getBoundingClientRect(), d=Math.abs(cr.left+cr.width/2-mitte);
-      if(d<bd){ bd=d; b=c; }
-    });
-    if(b){ track.scrollBy({left:b.getBoundingClientRect().left+b.offsetWidth/2-mitte,
-                           behavior: reduce?'auto':'smooth'}); }
-  }
-  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-    track.addEventListener(ev, loslassen);
-  });
-
-  var wartet=false;
-  track.addEventListener('scroll', function(){
-    if(wartet) return; wartet=true;
-    requestAnimationFrame(function(){ stellen(); wartet=false; });
-  }, {passive:true});
-  beimUmbauen(stellen);
-  neuRechnen.push(stellen);
-  wennGesetzt(stellen);
 }
-
 
 /* ----------------------------------------------------------------
    Intro: aus dem W wird ein U
    Eine glühende Kugel setzt sich auf den Mittelstamm des W, schmilzt
-   ihn weg, und die beiden Schalen fließen zu einer zusammen — ein W
-   ist schließlich ein doppeltes U.
+   ihn weg, und die beiden Schalen fließen zu einer zusammen.
    ---------------------------------------------------------------- */
 function Intro(){
   var K=WB.intro;
@@ -2617,6 +1829,10 @@ function Intro(){
     else { beenden(true); }
   }
   requestAnimationFrame(bild);
+  /* Zweite Sicherung: laufen die Bilder gar nicht (gedrosselter Tab,
+     Vorschau im Hintergrund), räumt der Wecker das Intro weg. */
+  setTimeout(function(){ beenden(true); },
+             (K.anflug+K.schmelzen+K.fliessen+K.name+K.halten)*1000 + 1500);
 }
 
 
@@ -2631,18 +1847,14 @@ function Sprache(){
   if(!node) return;
   var D=JSON.parse(node.textContent);
   var AUSWAHL=[
-    /* Kopf */        '.status','h1 .line span','.hero-sub','.fact b','.fact span',
-    /* Zeitskala */   '.fwhen span','.fs h3','.fs .flead','.fbar em','.fdays span','.fnote',
-                      '.frow span','.ftot span','.ftot i','.fchk','.fstamp','.fpill','.fdate',
-    /* Bilder */      '.pic-l','.blk b','.scrap b','.sum span','.hrow > span','.miss',
-                      '.calc-l','.calc-u',
-    /* Gerüst */      '.eyebrow','h2','.sec-note','.fn h3','.fn p',
-    /* Ring */        '.rp h3','.rp p','.brick b','.ring-when span',
-    /* Person */      '.who p','.col h3','.chip span',
-    /* Bogen */       '.arc-head p','.pc h4','.pc p','.pc .tags span',
-    /* Kontakt */     '.contact-meta span','.slide-label .lt','.cta-hint','.cta-mail',
-                      '.paper label','.send','.fold','.form-note',
-    /* Fuß */         'footer span','.dock-hint'
+    /* Kopf */     'h1 .line span','.hero-sub','.record p','.refs-label',
+    /* Gerüst */   '.eyebrow','h2','.sec-note','.regal-hinweis',
+    /* Regal */    '.pw-wer i','.pw-satz','.pw-mehr .lt','.pw-lage',
+                   '.pw-weg b','.pw-weg p','.pw-ergebnis','.pw-weiter .lt','.pw-oeffnen .lt',
+    /* Person */   '.col h3','.chip span',
+    /* Kontakt */  '.contact-meta span','.slide-label .lt','.cta-hint','.cta-mail',
+                   '.paper label','.send','.fold','.form-note',
+    /* Fuss */     'footer span','.dock-hint'
   ].join(',');
   var jetzt=D.lang||'de';
   var link=$('.lang');
@@ -2867,7 +2079,7 @@ function Aussehen(){
 function Einblenden(){
   var K=WB.einblenden;
   if(reduce || !('IntersectionObserver' in window)) return;
-  var ziele=$$('.fn, .who, #problem h2, #stichtag h2, #werkzeug h2, #kasten h2');
+  var ziele=$$('#produkte h2, #produkte .sec-note, .pw, #person h2, .saeulen .col');
   var unten=ziele.filter(function(el){
     return el.getBoundingClientRect().top > innerHeight*K.abBildhoehe;
   });
@@ -2918,9 +2130,7 @@ function SchriftzugAmZeiger(){
    4 · START
    ================================================================ */
 Dock();
-Zeitskala();
-Ring();
-Bogen();
+Regal();
 Einblenden();
 Intro();
 Sprache();
